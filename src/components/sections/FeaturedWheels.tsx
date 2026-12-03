@@ -46,7 +46,7 @@ export async function FeaturedWheels({ backgroundImageUrl }: FeaturedWheelsProps
             FEATURED WHEELS
           </h2>
           <p className="font-serif text-xl text-text-muted text-center mt-4 max-w-2xl mx-auto">
-            Hand-forged. Precision-engineered. Built to perform.
+            Forged from aerospace-grade aluminium. Precision-engineered. Built to perform.
           </p>
         </FadeUpOnScroll>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
