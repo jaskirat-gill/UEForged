@@ -3,8 +3,15 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { orderSchema, SUSPENSION_OPTIONS, type OrderFormValues } from '@/lib/orderSchema'
-import { sendOrderNotification } from '@/lib/sendOrderNotification'
+import {
+  sendOrderConfirmation,
+  sendOrderNotification,
+  type OrderNotificationRow,
+} from '@/lib/sendOrderNotification'
 import { getCurrentDealer } from '@/lib/dealerAuth'
+import { getClientIp, rateLimit, RATE_LIMIT_MESSAGE } from '@/lib/rateLimit'
+import { cleanAttribution, describeAttribution } from '@/lib/attribution'
+import { sendMetaConversion } from '@/lib/metaConversions'
 
 const formatSpec = (s: { diameter?: string; width?: string; offset?: string }) =>
   [s.diameter && `${s.diameter}"`, s.width && `${s.width}J`, s.offset && `ET${s.offset}`]
@@ -27,6 +34,11 @@ export async function submitOrder(
     const payload = await getPayload({ config: await config })
     // The dealer comes from the login session, never from the form.
     const dealer = await getCurrentDealer()
+    // Signed-in dealers are trusted; public visitors get a few orders per hour per IP.
+    if (!dealer && !rateLimit(`order:${await getClientIp()}`, 5, 60 * 60 * 1000)) {
+      return { ok: false, error: RATE_LIMIT_MESSAGE }
+    }
+    const attribution = dealer ? undefined : cleanAttribution(d.attribution)
 
     let wheelName: string | undefined
     if (d.wheelId) {
@@ -76,48 +88,74 @@ export async function submitOrder(
         budget: d.budget || undefined,
         neededBy: d.neededBy || undefined,
         notes: d.notes || undefined,
+        attribution,
       },
     })
     const orderNumber = order.orderNumber as string
 
     const suspension = SUSPENSION_OPTIONS.find((o) => o.value === d.suspension)?.label ?? d.suspension
-    await sendOrderNotification(payload, {
-      orderNumber,
-      name: d.name,
-      email: d.email,
-      rows: [
-        ['Order', orderNumber],
-        ['Dealer', dealer ? `${dealer.companyName} (${dealer.username ?? dealer.email ?? ''})` : ''],
-        ['Customer ref', dealer ? d.customerRef ?? '' : ''],
-        ['Name', d.name],
-        ['Email', d.email],
-        ['Phone', d.phone ?? ''],
-        ['Ship to', [d.city, d.region, d.country].filter(Boolean).join(', ')],
-        ['Vehicle', [d.vehicleYear, d.vehicleMake, d.vehicleModel, d.vehicleTrim].filter(Boolean).join(' ')],
-        ['Suspension', suspension],
-        ['Big brake kit', d.bigBrakeKit ? d.brakeDetails || 'Yes' : 'No'],
-        ['Widebody', d.widebody ? 'Yes' : 'No'],
-        ['Current tyres', d.currentTires ?? ''],
-        ['Other mods', d.otherMods ?? ''],
-        ['Design', wheelName ?? 'Custom / undecided'],
-        ['Design notes', d.designNotes ?? ''],
-        ['Construction', d.construction || 'Recommend'],
-        ['Finish', d.finish || 'Recommend'],
-        ['Specs', d.specMode === 'custom' ? 'Customer supplied' : 'UEForged to recommend'],
-        ['Front', d.specMode === 'custom' ? formatSpec(d.front) : ''],
-        ['Rear', d.specMode === 'custom' ? formatSpec(rear) : ''],
-        ['Bolt pattern', d.boltPattern ?? ''],
-        ['Centre bore', d.centreBore ?? ''],
-        ['Quantity', String(d.quantity)],
-        ['Lip engraving', d.lipEngraving ?? ''],
-        ['Centre caps', d.centreCaps ?? ''],
-        ['Budget', d.budget ?? ''],
-        ['Needed by', d.neededBy ?? ''],
-        ['Notes', d.notes ?? ''],
-      ],
-    }).catch((err) => {
-      console.error('[submitOrder] Failed to send notification email:', err)
-    })
+    const rows: OrderNotificationRow[] = [
+      ['Order', orderNumber],
+      ['Dealer', dealer ? `${dealer.companyName} (${dealer.username ?? dealer.email ?? ''})` : ''],
+      ['Customer ref', dealer ? d.customerRef ?? '' : ''],
+      ['Name', d.name],
+      ['Email', d.email],
+      ['Phone', d.phone ?? ''],
+      ['Ship to', [d.city, d.region, d.country].filter(Boolean).join(', ')],
+      ['Vehicle', [d.vehicleYear, d.vehicleMake, d.vehicleModel, d.vehicleTrim].filter(Boolean).join(' ')],
+      ['Suspension', suspension],
+      ['Big brake kit', d.bigBrakeKit ? d.brakeDetails || 'Yes' : 'No'],
+      ['Widebody', d.widebody ? 'Yes' : 'No'],
+      ['Current tyres', d.currentTires ?? ''],
+      ['Other mods', d.otherMods ?? ''],
+      ['Design', wheelName ?? 'Custom / undecided'],
+      ['Design notes', d.designNotes ?? ''],
+      ['Construction', d.construction || 'Recommend'],
+      ['Finish', d.finish || 'Recommend'],
+      ['Specs', d.specMode === 'custom' ? 'Customer supplied' : 'UEForged to recommend'],
+      ['Front', d.specMode === 'custom' ? formatSpec(d.front) : ''],
+      ['Rear', d.specMode === 'custom' ? formatSpec(rear) : ''],
+      ['Bolt pattern', d.boltPattern ?? ''],
+      ['Centre bore', d.centreBore ?? ''],
+      ['Quantity', String(d.quantity)],
+      ['Lip engraving', d.lipEngraving ?? ''],
+      ['Centre caps', d.centreCaps ?? ''],
+      ['Budget', d.budget ?? ''],
+      ['Needed by', d.neededBy ?? ''],
+      ['Notes', d.notes ?? ''],
+      ['Came from', describeAttribution(attribution)],
+    ]
+    const internalOnly = new Set(['Dealer', 'Came from'])
+
+    await Promise.all([
+      sendOrderNotification(payload, { orderNumber, name: d.name, email: d.email, rows }).catch((err) => {
+        console.error('[submitOrder] Failed to send notification email:', err)
+      }),
+      sendOrderConfirmation(payload, {
+        orderNumber,
+        name: d.name,
+        email: d.email,
+        rows: rows.filter(([label]) => !internalOnly.has(label)),
+        isDealer: Boolean(dealer),
+      }).catch((err) => {
+        console.error('[submitOrder] Failed to send confirmation email:', err)
+      }),
+      dealer
+        ? null
+        : sendMetaConversion({
+            eventName: 'Lead',
+            tracking: d.tracking,
+            path: '/order',
+            email: d.email,
+            phone: d.phone,
+            name: d.name,
+            city: d.city,
+            region: d.region,
+            fbclid: attribution?.fbclid,
+          }).catch((err) => {
+            console.error('[submitOrder] Failed to send Meta conversion:', err)
+          }),
+    ])
 
     return { ok: true, orderNumber }
   } catch (e) {

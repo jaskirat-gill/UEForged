@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { attributionSchema } from './attribution'
+import { trackingSchema } from './trackingSchema'
 import { FINISHES } from './finishes'
 
 /** Shared by the /order form (client) and the submitOrder action (server). */
@@ -79,6 +81,8 @@ export const orderSchema = z
     agree: z.literal(true, { message: 'Please confirm to continue' }),
     /** Honeypot: real visitors never see or fill this field. */
     website: z.string().max(500).optional(),
+    attribution: attributionSchema.optional(),
+    tracking: trackingSchema.optional(),
   })
   // Required sizes when the customer supplies their own specs. `when` makes these run even if
   // other fields are invalid, so every error shows on the first submit.

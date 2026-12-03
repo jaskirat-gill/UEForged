@@ -21,30 +21,31 @@ export async function generateMetadata({ params }: PageProps) {
   const wheel = result.docs[0]
   if (!wheel) return { title: 'Wheel' }
   const seriesName = typeof wheel.series === 'object' && wheel.series?.name ? wheel.series.name : ''
+  const img = wheel.images?.[0]?.image
+  const imageUrl = typeof img === 'object' && img?.url ? img.url : undefined
   return {
     title: `${wheel.name}${seriesName ? ` | ${seriesName}` : ''}`,
     description: wheel.description ?? undefined,
+    alternates: { canonical: `/wheels/${wheel.slug}` },
+    openGraph: imageUrl ? { images: [{ url: imageUrl }] } : undefined,
   }
 }
 
 export default async function WheelDetailPage({ params }: PageProps) {
   const { slug } = await params
   const payload = await getPayload({ config: await config })
-  const [wheelsRes, pricing] = await Promise.all([
-    payload.find({
-      collection: 'wheels',
-      where: { slug: { equals: slug } },
-      limit: 1,
-      depth: 2,
-    }),
-    payload.findGlobal({ slug: 'wheel-pricing' }).catch(() => null),
-  ])
+  const wheelsRes = await payload.find({
+    collection: 'wheels',
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 2,
+  })
   const wheel = wheelsRes.docs[0]
   if (!wheel) notFound()
 
   return (
     <div className="pt-20">
-      <WheelDetailClient wheel={wheel} pricing={pricing} />
+      <WheelDetailClient wheel={wheel} />
     </div>
   )
 }

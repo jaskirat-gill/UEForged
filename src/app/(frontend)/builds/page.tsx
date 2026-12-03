@@ -16,6 +16,7 @@ async function getBuilds() {
 }
 
 export const metadata = {
+  alternates: { canonical: '/builds' },
   title: 'Builds',
   description: 'Gallery of builds featuring UEForged wheels.',
 }

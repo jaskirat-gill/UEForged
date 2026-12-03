@@ -2,34 +2,19 @@
 
 import React, { useState } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
-import type { Wheel, Series, Finish, WheelPricing } from '@/payload-types'
-import { mergeWheelPricing, computePerWheelPrices } from '@/lib/wheelPricing'
-import { WheelInquiryForm } from './WheelInquiryForm'
+import type { Wheel, Series } from '@/payload-types'
+import { ButtonLink } from '@/components/ui/Button'
 
 interface WheelDetailClientProps {
   wheel: Wheel
-  pricing: WheelPricing | null
 }
 
 function getSeriesName(series: string | Series): string {
   return typeof series === 'object' && series?.name ? series.name : ''
 }
 
-function getFinishName(finish: string | Finish): string {
-  return typeof finish === 'object' && finish?.name ? finish.name : ''
-}
-
-export function WheelDetailClient({ wheel, pricing }: WheelDetailClientProps) {
+export function WheelDetailClient({ wheel }: WheelDetailClientProps) {
   const [galleryIndex, setGalleryIndex] = useState(0)
-  const [panelOpen, setPanelOpen] = useState(false)
-  const [frontDiameter, setFrontDiameter] = useState<string | undefined>()
-  const [frontWidth, setFrontWidth] = useState<string | undefined>()
-  const [rearDiameter, setRearDiameter] = useState<string | undefined>()
-  const [rearWidth, setRearWidth] = useState<string | undefined>()
-  const [construction, setConstruction] = useState<string | undefined>()
-  const [beadlock, setBeadlock] = useState<string | undefined>()
-
   const images = wheel.images ?? []
   const currentImage = images[galleryIndex]?.image
   const imageUrl =
@@ -40,20 +25,6 @@ export function WheelDetailClient({ wheel, pricing }: WheelDetailClientProps) {
         : null
 
   const basePrice = wheel.startingPricePerWheel ?? null
-  const effectivePricing = pricing ? mergeWheelPricing(wheel, pricing) : null
-  const priceResult =
-    basePrice && effectivePricing
-      ? computePerWheelPrices(
-          basePrice,
-          {
-            front: { diameter: frontDiameter, width: frontWidth },
-            rear: { diameter: rearDiameter, width: rearWidth },
-            construction,
-            beadlock,
-          },
-          effectivePricing,
-        )
-      : {}
 
   return (
     <div className="max-w-7xl mx-auto px-6 pb-24">
@@ -122,74 +93,30 @@ export function WheelDetailClient({ wheel, pricing }: WheelDetailClientProps) {
                 Starting at
               </p>
               <p className="font-display text-2xl tracking-widest text-gold mt-1">
-                ${priceResult.displayPricePerWheel?.toLocaleString() ??
-                  basePrice.toLocaleString()}{' '}
+                ${basePrice.toLocaleString()}{' '}
                 <span className="font-body text-xs text-text-muted tracking-normal">
                   / wheel
                 </span>
               </p>
               <p className="font-body text-xs text-text-muted mt-2">
-                Estimate updates as you configure your setup.
+                Final price depends on size, construction and finish.
               </p>
             </div>
           )}
 
-          <div className="mt-8">
-            <button
-              type="button"
-              onClick={() => setPanelOpen((v) => !v)}
-              className="w-full inline-flex items-center justify-center px-8 py-3 border border-gold text-gold font-display text-sm uppercase tracking-widest hover:bg-gold hover:text-bg transition-colors"
-            >
-              {panelOpen ? 'Hide Inquiry' : 'Configure & Request Quote'}
-            </button>
+          <div className="mt-8 space-y-4">
+            <ButtonLink href={`/order?wheel=${wheel.slug}`} variant="primary" className="w-full">
+              Order this design
+            </ButtonLink>
+            <p className="font-body text-sm text-text-muted text-center">
+              Made to order in your size and finish.{' '}
+              <a href="/quote" className="text-gold hover:text-gold-highlight">
+                Questions? Contact us
+              </a>
+            </p>
           </div>
         </div>
       </div>
-
-      <AnimatePresence initial={false}>
-        {panelOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, y: 16 }}
-            animate={{ opacity: 1, height: 'auto', y: 0 }}
-            exit={{ opacity: 0, height: 0, y: 16 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-12 border border-border rounded-lg bg-surface overflow-hidden"
-          >
-            <div className="px-6 py-6 border-b border-border">
-              <p className="font-display text-sm tracking-[0.2em] text-text">
-                WHEEL INQUIRY
-              </p>
-              {basePrice && (
-                <p className="font-body text-sm text-text-muted mt-1">
-                  Estimated from{' '}
-                  <span className="text-gold font-semibold">
-                    $
-                    {priceResult.displayPricePerWheel?.toLocaleString() ??
-                      basePrice.toLocaleString()}{' '}
-                    / wheel
-                  </span>
-                </p>
-              )}
-            </div>
-            <WheelInquiryForm
-              wheelId={wheel.id}
-              wheelName={wheel.name}
-              pricing={effectivePricing}
-              onConfigChange={(cfg) => {
-                setFrontDiameter(cfg.frontDiameter)
-                setFrontWidth(cfg.frontWidth)
-                setRearDiameter(cfg.rearDiameter)
-                setRearWidth(cfg.rearWidth)
-                setConstruction(cfg.construction)
-                setBeadlock(cfg.beadlock)
-              }}
-              onSubmitted={() => {
-                // Keep the panel open to show success state
-              }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }

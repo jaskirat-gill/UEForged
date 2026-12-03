@@ -21,6 +21,7 @@ interface PageProps {
 }
 
 export const metadata = {
+  alternates: { canonical: '/quote' },
   title: 'Get a Quote',
   description: 'Request a quote for UEForged custom forged wheels.',
 }

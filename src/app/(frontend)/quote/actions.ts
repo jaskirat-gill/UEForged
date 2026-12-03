@@ -3,23 +3,28 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { sendInquiryNotification } from '@/lib/sendInquiryNotification'
+import { inquirySchema, type InquiryFormValues } from '@/lib/inquirySchema'
+import { getClientIp, rateLimit, RATE_LIMIT_MESSAGE } from '@/lib/rateLimit'
+import { cleanAttribution } from '@/lib/attribution'
+import { sendMetaConversion } from '@/lib/metaConversions'
 
-export type InquiryFormData = {
-  name: string
-  email: string
-  phone?: string
-  carMake?: string
-  carModel?: string
-  carYear?: string
-  wheelInterest?: string
-  finishPreference?: string
-  boltPattern?: string
-  notes?: string
-}
+export async function submitInquiry(input: InquiryFormValues): Promise<{ ok: true } | { ok: false; error: string }> {
+  const parsed = inquirySchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: 'Some details are missing or invalid. Please check the form.' }
+  }
+  const data = parsed.data
 
-export async function submitInquiry(data: InquiryFormData): Promise<{ ok: true } | { ok: false; error: string }> {
+  // Honeypot filled in: pretend success so bots get no signal.
+  if (data.website) return { ok: true }
+
+  if (!rateLimit(`inquiry:${await getClientIp()}`, 5, 15 * 60 * 1000)) {
+    return { ok: false, error: RATE_LIMIT_MESSAGE }
+  }
+
   try {
     const payload = await getPayload({ config: await config })
+    const attribution = cleanAttribution(data.attribution)
     await payload.create({
       collection: 'inquiries',
       data: {
@@ -36,7 +41,20 @@ export async function submitInquiry(data: InquiryFormData): Promise<{ ok: true }
         boltPattern: data.boltPattern || undefined,
         notes: data.notes || undefined,
         status: 'new',
+        attribution,
       },
+    })
+
+    const metaConversion = sendMetaConversion({
+      eventName: 'Contact',
+      tracking: data.tracking,
+      path: '/quote',
+      email: data.email,
+      phone: data.phone,
+      name: data.name,
+      fbclid: attribution?.fbclid,
+    }).catch((err) => {
+      console.error('[submitInquiry] Failed to send Meta conversion:', err)
     })
 
     await sendInquiryNotification(payload, {
@@ -52,10 +70,11 @@ export async function submitInquiry(data: InquiryFormData): Promise<{ ok: true }
     }).catch((err) => {
       console.error('[submitInquiry] Failed to send notification email:', err)
     })
+    await metaConversion
 
     return { ok: true }
   } catch (e) {
-    const message = e instanceof Error ? e.message : 'Failed to submit inquiry'
-    return { ok: false, error: message }
+    console.error('[submitInquiry]', e)
+    return { ok: false, error: 'We could not send your message just now. Please try again or email us.' }
   }
 }

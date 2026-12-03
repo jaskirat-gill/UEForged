@@ -388,7 +388,7 @@ export const catalog = {
     { label: 'Offset & hub bore', value: 'Calculated for flush fitment and brake clearance' },
     { label: 'Concave', value: 'Subtle through to maximum' },
     { label: 'Lead time', value: 'About 25–35 days of production after render approval' },
-    { label: 'Warranty', value: 'Five-year structural warranty' },
+    { label: 'Warranty', value: 'Five-year warranty against manufacturing defects' },
   ] satisfies CatalogSpec[],
 
   personalisation: [

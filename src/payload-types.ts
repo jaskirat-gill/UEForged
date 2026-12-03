@@ -416,6 +416,21 @@ export interface Inquiry {
   estimatedPricePerWheel?: number | null;
   estimatedSetPrice?: number | null;
   status: 'new' | 'contacted' | 'quoted' | 'closed';
+  /**
+   * Where this customer first came from (ad tags and referrer), captured automatically.
+   */
+  attribution?: {
+    utmSource?: string | null;
+    utmMedium?: string | null;
+    utmCampaign?: string | null;
+    utmTerm?: string | null;
+    utmContent?: string | null;
+    gclid?: string | null;
+    fbclid?: string | null;
+    landingPage?: string | null;
+    referrer?: string | null;
+    firstSeen?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -493,6 +508,21 @@ export interface Order {
   budget?: string | null;
   neededBy?: string | null;
   notes?: string | null;
+  /**
+   * Where this customer first came from (ad tags and referrer), captured automatically.
+   */
+  attribution?: {
+    utmSource?: string | null;
+    utmMedium?: string | null;
+    utmCampaign?: string | null;
+    utmTerm?: string | null;
+    utmContent?: string | null;
+    gclid?: string | null;
+    fbclid?: string | null;
+    landingPage?: string | null;
+    referrer?: string | null;
+    firstSeen?: string | null;
+  };
   /**
    * Shown to the dealer on their order page. Totals, tax and balance are calculated when you save.
    */
@@ -976,6 +1006,20 @@ export interface InquiriesSelect<T extends boolean = true> {
   estimatedPricePerWheel?: T;
   estimatedSetPrice?: T;
   status?: T;
+  attribution?:
+    | T
+    | {
+        utmSource?: T;
+        utmMedium?: T;
+        utmCampaign?: T;
+        utmTerm?: T;
+        utmContent?: T;
+        gclid?: T;
+        fbclid?: T;
+        landingPage?: T;
+        referrer?: T;
+        firstSeen?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1048,6 +1092,20 @@ export interface OrdersSelect<T extends boolean = true> {
   budget?: T;
   neededBy?: T;
   notes?: T;
+  attribution?:
+    | T
+    | {
+        utmSource?: T;
+        utmMedium?: T;
+        utmCampaign?: T;
+        utmTerm?: T;
+        utmContent?: T;
+        gclid?: T;
+        fbclid?: T;
+        landingPage?: T;
+        referrer?: T;
+        firstSeen?: T;
+      };
   billing?:
     | T
     | {

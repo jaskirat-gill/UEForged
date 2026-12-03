@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { staffOnly } from '../access/roles'
+import { attributionField } from './fields/attribution'
 
 export const Inquiries: CollectionConfig = {
   slug: 'inquiries',
@@ -142,5 +143,6 @@ export const Inquiries: CollectionConfig = {
         position: 'sidebar',
       },
     },
+    attributionField,
   ],
 }

@@ -12,6 +12,7 @@ import { ButtonLink } from '@/components/ui/Button'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
+  alternates: { canonical: '/catalog' },
   title: 'The Collection',
   description:
     'The UEForged catalog: forged wheel designs, constructions, finishes and bespoke commissions.',

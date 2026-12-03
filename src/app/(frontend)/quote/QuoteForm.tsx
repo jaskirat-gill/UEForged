@@ -3,7 +3,9 @@
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { inquirySchema, type InquiryFormValues } from '@/lib/inquirySchema'
+import { readAttribution } from '@/lib/attributionClient'
+import { newTracking, trackContact } from '@/lib/tracking'
 import { motion } from 'framer-motion'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -12,20 +14,7 @@ import { Button } from '@/components/ui/Button'
 import { InquirySuccessView } from '@/components/InquirySuccessView'
 import { submitInquiry } from './actions'
 
-const schema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Valid email is required'),
-  phone: z.string().optional(),
-  carMake: z.string().optional(),
-  carModel: z.string().optional(),
-  carYear: z.string().optional(),
-  wheelInterest: z.string().optional(),
-  finishPreference: z.string().optional(),
-  boltPattern: z.string().optional(),
-  notes: z.string().optional(),
-})
-
-type FormValues = z.infer<typeof schema>
+type FormValues = InquiryFormValues
 
 interface QuoteFormProps {
   wheels: { id: string; name: string }[]
@@ -42,7 +31,7 @@ export function QuoteForm({ wheels, prefilledWheel }: QuoteFormProps) {
     formState: { errors, isSubmitting },
     setValue,
   } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(inquirySchema),
     defaultValues: {
       wheelInterest: prefilledWheel ?? undefined,
     },
@@ -57,6 +46,7 @@ export function QuoteForm({ wheels, prefilledWheel }: QuoteFormProps) {
 
   const onSubmit = async (data: FormValues) => {
     setSubmitError(null)
+    const tracking = newTracking()
     const result = await submitInquiry({
       name: data.name,
       email: data.email,
@@ -68,8 +58,12 @@ export function QuoteForm({ wheels, prefilledWheel }: QuoteFormProps) {
       finishPreference: data.finishPreference,
       boltPattern: data.boltPattern,
       notes: data.notes,
+      website: data.website,
+      attribution: readAttribution(),
+      tracking,
     })
     if (result.ok) {
+      trackContact(tracking.eventId)
       setSuccess(true)
     } else {
       setSubmitError(result.error)
@@ -89,8 +83,13 @@ export function QuoteForm({ wheels, prefilledWheel }: QuoteFormProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit(onSubmit)}
-      className="max-w-xl mx-auto space-y-6"
+      className="relative max-w-xl mx-auto space-y-6"
     >
+      {/* Honeypot: hidden from people, left empty. Bots that fill it are ignored. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="quote-website">Website</label>
+        <input id="quote-website" tabIndex={-1} autoComplete="off" {...register('website')} />
+      </div>
       <Input
         label="Name"
         {...register('name')}

@@ -23,6 +23,7 @@ async function getWheelsPageData() {
 }
 
 export const metadata = {
+  alternates: { canonical: '/wheels' },
   title: 'Wheels',
   description: 'Explore UEForged custom forged wheel collections. Filter by series.',
 }

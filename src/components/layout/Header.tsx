@@ -54,8 +54,8 @@ export function Header() {
         </nav>
 
         <div className="hidden md:block">
-          <ButtonLink href="/quote" variant="outline">
-            Get a Quote
+          <ButtonLink href="/order" variant="outline">
+            Start an Order
           </ButtonLink>
         </div>
 
@@ -109,8 +109,8 @@ export function Header() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
-                <ButtonLink href="/quote" variant="outline" className="text-lg px-10 py-4">
-                  Get a Quote
+                <ButtonLink href="/order" variant="outline" className="text-lg px-10 py-4">
+                  Start an Order
                 </ButtonLink>
               </motion.div>
             </div>

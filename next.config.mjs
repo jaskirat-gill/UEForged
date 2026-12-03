@@ -12,6 +12,30 @@ const nextConfig = {
       { protocol: 'https', hostname: 'www.ueforged.com', pathname: '/**' },
     ],
   },
+  async redirects() {
+    // One canonical host: send www to the apex domain.
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.ueforged.com' }],
+        destination: 'https://ueforged.com/:path*',
+        permanent: true,
+      },
+    ]
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ]
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

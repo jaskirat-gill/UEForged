@@ -10,6 +10,8 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
+import { readAttribution } from '@/lib/attributionClient'
+import { newTracking, trackLead } from '@/lib/tracking'
 import {
   orderSchema,
   CONSTRUCTION_OPTIONS,
@@ -75,6 +77,7 @@ export function OrderForm({ wheels, prefilledWheelId, dealer }: OrderFormProps) 
       rear: { diameter: '', width: '', offset: '' },
       quantity: 4,
       wheelId: prefilledWheelId ?? '',
+      finish: '',
       website: '',
       name: dealer ? dealer.contactName || dealer.companyName : undefined,
       email: dealer?.email ?? undefined,
@@ -88,8 +91,10 @@ export function OrderForm({ wheels, prefilledWheelId, dealer }: OrderFormProps) 
 
   const onSubmit = async (data: OrderFormValues) => {
     setSubmitError(null)
-    const result = await submitOrder(data)
+    const tracking = newTracking()
+    const result = await submitOrder({ ...data, attribution: readAttribution(), tracking })
     if (result.ok) {
+      if (!dealer) trackLead(tracking.eventId)
       setOrderNumber(result.orderNumber)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
@@ -108,7 +113,7 @@ export function OrderForm({ wheels, prefilledWheelId, dealer }: OrderFormProps) 
         <p className="mt-4 font-display text-5xl md:text-6xl tracking-widest text-text">{orderNumber}</p>
         <p className="mt-6 font-serif text-xl text-text-muted max-w-xl mx-auto">
           Thank you. We will review your fitment and send you specs and a quote. Your 3D rendering
-          begins once the non-refundable rendering deposit is paid; we will send you the details.</p>
+          begins once the non-refundable $300 CAD rendering deposit is paid; we will send you the details.</p>
         <p className="mt-4 font-body text-sm text-text-muted">Keep this reference for any follow-up.</p>
         <Link
           href={dealer ? '/dealer' : '/catalog'}
@@ -266,7 +271,9 @@ export function OrderForm({ wheels, prefilledWheelId, dealer }: OrderFormProps) 
           <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-gold)]" {...register('agree')} />
           <span>
             I understand this places an order request. UEForged will confirm fitment and send a quote. A
-            non-refundable rendering deposit is required before my 3D rendering begins.</span>
+            non-refundable $300 CAD rendering deposit is required before my 3D rendering begins, and the balance is due when I approve the rendering. I agree to the{' '}
+            <Link href="/terms" target="_blank" className="text-gold hover:text-gold-highlight">Terms of Sale</Link> and{' '}
+            <Link href="/privacy" target="_blank" className="text-gold hover:text-gold-highlight">Privacy Policy</Link>.</span>
         </label>
         {errors.agree && <p className="font-body text-sm text-red-500">{errors.agree.message}</p>}
         {submitError && <p className="font-body text-sm text-red-500">{submitError}</p>}

@@ -24,11 +24,11 @@ export function CTABanner({ backgroundImageUrl }: CTABannerProps) {
             YOUR BUILD STARTS HERE
           </h2>
           <p className="font-body text-text-muted mt-6 text-lg">
-            Request a quote. Tell us your car, your style, your vision.
+            Tell us your car, your style, your vision. We design it, render it, then forge it.
           </p>
           <div className="mt-10">
-            <ButtonLink href="/quote" variant="primary" className="text-base px-10 py-4">
-              Get a Quote
+            <ButtonLink href="/order" variant="primary" className="text-base px-10 py-4">
+              Start Your Order
             </ButtonLink>
           </div>
         </div>

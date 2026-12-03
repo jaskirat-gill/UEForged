@@ -2,6 +2,7 @@ import type { Access, CollectionConfig } from 'payload'
 import { isStaffUser, staffOnly } from '../access/roles'
 import { ORDER_PHOTO_STAGES, ORDER_STATUS_OPTIONS } from '../lib/orderStatus'
 import { computeBilling, PAYMENT_STATUS_OPTIONS } from '../lib/orderBilling'
+import { attributionField } from './fields/attribution'
 
 /** Order references look like UEF-2611-7K3Q (year+month, then 4 random characters). */
 function generateOrderNumber(): string {
@@ -281,6 +282,7 @@ export const Orders: CollectionConfig = {
     { name: 'budget', type: 'text' },
     { name: 'neededBy', type: 'text', label: 'Needed by' },
     { name: 'notes', type: 'textarea' },
+    attributionField,
     {
       name: 'billing',
       type: 'group',

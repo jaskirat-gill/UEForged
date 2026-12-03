@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { CookieSettingsLink } from '@/components/tracking/TrackingRuntime'
 
 async function getSiteSettings() {
   const payload = await getPayload({ config: await config })
@@ -11,7 +12,7 @@ async function getSiteSettings() {
   return settings
 }
 
-export async function Footer() {
+export async function Footer({ showCookieSettings = false }: { showCookieSettings?: boolean }) {
   const settings = await getSiteSettings()
   const socialLinks = settings?.socialLinks ?? []
 
@@ -60,7 +61,7 @@ export async function Footer() {
               </li>
               <li>
                 <Link href="/quote" className="font-body text-sm text-text-muted hover:text-gold">
-                  Get a Quote
+                  Contact Us
                 </Link>
               </li>
             </ul>
@@ -90,9 +91,20 @@ export async function Footer() {
           </div>
         </div>
         <div className="mt-12 pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4">
-          <p className="font-body text-xs text-text-muted">
-            © {new Date().getFullYear()} UEForged. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <p className="font-body text-xs text-text-muted">
+              © {new Date().getFullYear()} UEForged. All rights reserved.
+            </p>
+            <Link href="/privacy" className="font-body text-xs text-text-muted hover:text-gold transition-colors">
+              Privacy
+            </Link>
+            <Link href="/terms" className="font-body text-xs text-text-muted hover:text-gold transition-colors">
+              Terms of Sale
+            </Link>
+            {showCookieSettings && (
+              <CookieSettingsLink className="font-body text-xs text-text-muted hover:text-gold transition-colors" />
+            )}
+          </div>
           <a
             href="https://jaskiratgill.ca"
             target="_blank"

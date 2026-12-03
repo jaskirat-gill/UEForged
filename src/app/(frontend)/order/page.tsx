@@ -7,6 +7,7 @@ import { OrderForm, type WheelOption } from './OrderForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
+  alternates: { canonical: '/order' },
   title: 'Place an Order',
   description:
     'Order UEForged custom forged wheels. Tell us your vehicle and modifications, and supply your own specs or let us recommend them.',

@@ -21,9 +21,13 @@ export async function generateMetadata({ params }: PageProps) {
   })
   const build = result.docs[0]
   if (!build) return { title: 'Build' }
+  const img = build.images?.[0]?.image
+  const imageUrl = typeof img === 'object' && img?.url ? img.url : undefined
   return {
     title: `${build.carMake} ${build.carModel} (${build.year})`,
     description: build.title ?? `Build featuring UEForged wheels.`,
+    alternates: { canonical: `/builds/${build.slug}` },
+    openGraph: imageUrl ? { images: [{ url: imageUrl }] } : undefined,
   }
 }
 

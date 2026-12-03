@@ -67,8 +67,8 @@ export function Hero({ headline, subtext, heroMedia }: HeroProps) {
           <ButtonLink href="/wheels" variant="primary">
             View Our Work
           </ButtonLink>
-          <ButtonLink href="/quote" variant="outline">
-            Get a Quote
+          <ButtonLink href="/order" variant="outline">
+            Start Your Order
           </ButtonLink>
         </motion.div>
       </div>
