@@ -240,6 +240,25 @@ export const catalog = {
       wheelSlug: 'ue-s08',
     },
     {
+      code: 'UE-S09',
+      series: 'Street',
+      finish: 'Brushed Aluminium',
+      summary:
+        'Split spokes branch and interlock as they reach the lip, building a layered mesh face with real depth. Forged as a single piece, with a high-polish lip machined to give the look of a two-piece wheel.',
+      hero: img('mesh-face.jpg', 'UE-S09 in brushed aluminium, face on'),
+      gallery: [
+        img('mesh-three-quarter.jpg', 'UE-S09, three-quarter view'),
+        img('mesh-centre.jpg', 'UE-S09 centre cap detail'),
+      ],
+      specs: [
+        { label: 'Construction', value: 'Forged monoblock, two-piece styling' },
+        { label: 'Diameters', value: 'Made to order' },
+        { label: 'Fitment', value: 'Made to your PCD, offset and hub bore' },
+        { label: 'Finish', value: 'Brushed face, high-polish lip' },
+      ],
+      wheelSlug: 'ue-s09',
+    },
+    {
       code: 'UE-C01',
       series: 'Competition',
       finish: 'Gloss Black',
@@ -261,16 +280,35 @@ export const catalog = {
       wheelSlug: 'ue-c01',
     },
     {
+      code: 'UE-C02',
+      series: 'Competition',
+      finish: 'High Polish',
+      summary:
+        'Directional, twisted spokes inside a bolted beadlock ring with a knurled edge. The ring clamps the tyre bead so it can run at low pressure under launch.',
+      hero: img('m204-1.jpg', 'UE-C02, face on'),
+      gallery: [
+        img('m204-2.jpg', 'UE-C02, view 2'),
+        img('m204-3.jpg', 'UE-C02, view 3'),
+      ],
+      specs: [
+        { label: 'Construction', value: 'Monoblock beadlock' },
+        { label: 'Fitment', value: 'Made to your PCD, offset and hub bore' },
+        { label: 'Finish', value: 'High polish, knurled ring' },
+      ],
+      wheelSlug: 'ue-c02',
+    },
+    {
       code: 'UE-P02',
       series: 'Prestige',
       finish: 'High Polish',
       summary:
         'A fine mesh of interlaced spokes in high polish, finished with a floating centre cap. Built for a Mercedes-AMG S63.',
-      hero: img('p02-1.jpg', 'UE-P02, face on'),
+      hero: img('p02-s63-1.jpg', 'Polished UE-P02 mesh wheel and red calipers on a Mercedes-AMG S63', '50% 50%'),
       gallery: [
-        img('p02-2.jpg', 'UE-P02, view 2'),
-        img('p02-3.jpg', 'UE-P02, view 3'),
-        img('p02-4.jpg', 'UE-P02, view 4'),
+        img('p02-s63-2.jpg', 'Mercedes-AMG S63 on UE-P02, front three-quarter', '60% 50%'),
+        img('p02-s63-3.jpg', 'UE-P02 front wheel on the S63', '62% 50%'),
+        img('p02-s63-4.jpg', 'UE-P02 rear wheel on the S63', '75% 50%'),
+        img('p02-s63-5.jpg', 'Mercedes-AMG S63 on UE-P02 at the warehouse', '50% 60%'),
       ],
       specs: [
         { label: 'Construction', value: 'Forged monoblock' },
@@ -280,15 +318,35 @@ export const catalog = {
       wheelSlug: 'ue-p02',
     },
     {
+      code: 'UE-P03',
+      series: 'Prestige',
+      finish: 'Brushed Aluminium',
+      summary:
+        'Slender split spokes fork and fork again into a dense, multi-spoke mesh that runs right out to the lip. Forged as a monoblock in brushed aluminium. Built for a Selenite Grey Mercedes-AMG E63 S.',
+      hero: img('p03-1.jpg', 'UE-P03 in brushed aluminium on a Mercedes-AMG E63 S, with red calipers'),
+      gallery: [
+        img('p03-2.jpg', 'UE-P03 front wheel, three-quarter view'),
+        img('p03-3.jpg', 'Mercedes-AMG E63 S on UE-P03, side profile', '50% 75%'),
+        img('p03-4.jpg', 'Mercedes-AMG E63 S on UE-P03, front three-quarter', '50% 60%'),
+      ],
+      specs: [
+        { label: 'Construction', value: 'Forged monoblock' },
+        { label: 'Fitment', value: 'Made to your PCD, offset and hub bore' },
+        { label: 'Finish', value: 'Brushed aluminium' },
+      ],
+      wheelSlug: 'ue-p03',
+    },
+    {
       code: 'UE-M201',
       series: 'Modular',
       finish: 'Gloss Black',
       summary:
         'Ten split spokes on a forged centre, bolted to a separate outer lip with black hardware. Two-piece construction allows a deep, staggered fitment, shown here at 20 x 10 and 21 x 12 on a Corvette C7 Z06.',
-      hero: img('z06-wheel.jpg', 'UE-M201 in gloss black on a Corvette C7 Z06', '50% 60%'),
+      hero: img('z06-sunset-wheel.jpg', 'UE-M201 in gloss black with red calipers on a Corvette C7 Z06', '48% 50%'),
       gallery: [
         img('m201-factory.jpg', 'UE-M201 at the factory with black hardware and UEF centre cap'),
-        img('z06-front.jpg', 'Corvette C7 Z06 on UE-M201', '50% 70%'),
+        img('z06-sunset-wheel-side.jpg', 'UE-M201 front wheel on the Corvette C7 Z06', '45% 50%'),
+        img('z06-sunset-front.jpg', 'Corvette C7 Z06 on UE-M201 at sunset', '50% 65%'),
       ],
       specs: [
         { label: 'Construction', value: 'Two-piece forged' },
@@ -303,56 +361,39 @@ export const catalog = {
       series: 'Modular',
       finish: 'Brushed Aluminium',
       summary:
-        'Split spokes branch and interlock as they reach the lip, building a layered mesh face with real depth. The brushed face is bolted to a high-polish outer lip.',
-      hero: img('mesh-face.jpg', 'UE-M202 in brushed aluminium, face on'),
+        'Ten split spokes in brushed aluminium on a forged centre, bolted to a polished outer lip with exposed hardware. Two-piece construction, built at 20 and 21 inches for a Corvette C7 Z06.',
+      hero: img('m202-1.jpg', 'UE-M202 in brushed aluminium with a polished lip, face on'),
       gallery: [
-        img('mesh-three-quarter.jpg', 'UE-M202, three-quarter view'),
-        img('mesh-centre.jpg', 'UE-M202 centre cap detail'),
+        img('m202-2.jpg', 'UE-M202, three-quarter view showing the brushed barrel'),
+        img('m202-3.jpg', 'UE-M202, rear three-quarter view of the barrel and lip'),
+        img('m202-4.jpg', 'UE-M202 split spokes and lip hardware'),
+        img('m202-5.jpg', 'UE-M202 centre and UEF emblem detail'),
       ],
       specs: [
         { label: 'Construction', value: 'Two-piece forged' },
-        { label: 'Diameters', value: 'Made to order' },
-        { label: 'Fitment', value: 'Made to your PCD, offset and hub bore' },
-        { label: 'Finish', value: 'Brushed face, high-polish lip' },
+        { label: 'Fitment', value: 'Staggered, made to your PCD, offset and hub bore' },
+        { label: 'Finish', value: 'Brushed face, polished lip' },
       ],
       wheelSlug: 'ue-m202',
     },
     {
-      code: 'UE-M203',
-      series: 'Modular',
+      code: 'UE-T01',
+      series: 'Truck',
       finish: 'High Polish',
       summary:
-        'A polished lattice face bolted to a deep outer lip. Two-piece construction, built for a Chevrolet Corvette.',
-      hero: img('m203-1.jpg', 'UE-M203, face on'),
+        'A polished lattice face of branching spokes set inside a deep outer lip, engraved with the UEForged script. Drilled for an eight-lug truck hub.',
+      hero: img('m203-1.jpg', 'UE-T01, face on'),
       gallery: [
-        img('m203-2.jpg', 'UE-M203, view 2'),
-        img('m203-3.jpg', 'UE-M203, view 3'),
-        img('m203-4.jpg', 'UE-M203, view 4'),
+        img('m203-2.jpg', 'UE-T01, view 2'),
+        img('m203-3.jpg', 'UE-T01, view 3'),
+        img('m203-4.jpg', 'UE-T01, view 4'),
       ],
       specs: [
         { label: 'Construction', value: 'Two-piece forged' },
-        { label: 'Fitment', value: 'Made to your PCD, offset and hub bore' },
+        { label: 'Fitment', value: 'Made to your truck\'s PCD, offset and hub bore' },
         { label: 'Finish', value: 'High polish' },
       ],
-      wheelSlug: 'ue-m203',
-    },
-    {
-      code: 'UE-M204',
-      series: 'Modular',
-      finish: 'High Polish',
-      summary:
-        'Directional, twisted spokes and a deep polished lip with a knurled edge, in two-piece construction.',
-      hero: img('m204-1.jpg', 'UE-M204, face on'),
-      gallery: [
-        img('m204-2.jpg', 'UE-M204, view 2'),
-        img('m204-3.jpg', 'UE-M204, view 3'),
-      ],
-      specs: [
-        { label: 'Construction', value: 'Two-piece forged' },
-        { label: 'Fitment', value: 'Made to your PCD, offset and hub bore' },
-        { label: 'Finish', value: 'High polish, knurled lip' },
-      ],
-      wheelSlug: 'ue-m204',
+      wheelSlug: 'ue-t01',
     },
   ] satisfies CatalogDesign[],
 
@@ -418,21 +459,24 @@ export const catalog = {
       setup: 'Modular UE-M201 · Gloss black',
       specs: ['Two-piece forged', 'Staggered 20" / 21"', 'Black hardware'],
       images: [
-        img('z06-hero.jpg', 'Red Corvette C7 Z06 on black UEForged wheels', '50% 75%'),
-        img('z06-wheel.jpg', 'Gloss black UEForged wheel on the Corvette Z06'),
-        img('z06-front.jpg', 'Front three-quarter of the Corvette Z06', '50% 70%'),
+        img('z06-sunset-front.jpg', 'Red Corvette C7 Z06 on gloss black UE-M201 wheels at the airfield, front three-quarter', '50% 65%'),
+        img('z06-sunset-wheel.jpg', 'Gloss black UE-M201 two-piece wheel and red calipers on the Corvette Z06', '48% 62%'),
+        img('z06-sunset-rear.jpg', 'Rear view of the Corvette C7 Z06 on UE-M201 wheels at sunset', '50% 72%'),
       ],
       buildSlug: 'corvette-c7-z06',
     },
     {
       vehicle: 'E63 S',
       maker: 'Mercedes-AMG',
-      setup: 'Brushed gunmetal mesh',
+      setup: 'Prestige UE-P03 · Brushed aluminium',
       specs: ['20" monoblock', 'Staggered fitment', 'UEForged lip engraving'],
       images: [
-        img('e63-hero.jpg', 'Grey Mercedes-AMG E63 S on UEForged wheels', '50% 80%'),
-        img('e63-wheel.jpg', 'Brushed gunmetal UEForged mesh wheel with red calipers'),
+        img('e63s-1.jpg', 'Selenite Grey Mercedes-AMG E63 S on UEForged UE-P03 wheels', '50% 60%'),
+        img('e63s-2.jpg', 'Rear three-quarter of the E63 S', '50% 60%'),
+        img('e63s-3.jpg', 'E63 S badge and tail light'),
+        img('e63s-4.jpg', 'V8 Biturbo badge on the E63 S wing'),
       ],
+      buildSlug: 'mercedes-amg-e63-s',
     },
     {
       vehicle: 'Mustang GT',

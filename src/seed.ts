@@ -19,7 +19,7 @@ import { FINISHES } from './lib/finishes'
 async function seed() {
   const payload = await getPayload({ config: await config })
 
-  const [street, competition, prestige, modular] = await Promise.all([
+  const [street, competition, prestige, modular, truck] = await Promise.all([
     payload.create({
       collection: 'series',
       data: {
@@ -55,6 +55,15 @@ async function seed() {
           'Two- and three-piece forged wheels. Codes carry the piece count: UE-M2xx for two-piece, UE-M3xx for three-piece.',
       },
     }),
+    payload.create({
+      collection: 'series',
+      data: {
+        name: 'Truck',
+        slug: 'truck',
+        description:
+          'Forged wheels for pickups and trucks, made to measure for six- and eight-lug hubs.',
+      },
+    }),
   ])
 
   await Promise.all(
@@ -67,6 +76,17 @@ async function seed() {
   )
 
   await Promise.all([
+    payload.create({
+      collection: 'wheels',
+      data: {
+        name: 'UE-P03',
+        slug: 'ue-p03',
+        series: prestige.id,
+        description:
+          'Slender split spokes fork into a dense multi-spoke mesh that runs out to the lip. A forged monoblock in brushed aluminium, built for a Mercedes-AMG E63 S.',
+        featured: true,
+      },
+    }),
     payload.create({
       collection: 'wheels',
       data: {
@@ -114,11 +134,11 @@ async function seed() {
     payload.create({
       collection: 'wheels',
       data: {
-        name: 'UE-M202',
-        slug: 'ue-m202',
-        series: modular.id,
+        name: 'UE-S09',
+        slug: 'ue-s09',
+        series: street.id,
         description:
-          'A two-piece forged wheel: a layered mesh face of split spokes in brushed aluminium, bolted to a high-polish outer lip.',
+          'A forged monoblock made to look like a two-piece: a layered mesh face of split spokes in brushed aluminium, with a high-polish lip machined into the same single piece.',
         featured: true,
       },
     }),
@@ -213,22 +233,33 @@ async function seed() {
     payload.create({
       collection: 'wheels',
       data: {
-        name: 'UE-M203',
-        slug: 'ue-m203',
+        name: 'UE-M202',
+        slug: 'ue-m202',
         series: modular.id,
         description:
-          'A polished lattice face bolted to a deep outer lip. Two-piece construction, built for a Chevrolet Corvette.',
+          'A two-piece forged wheel: ten split spokes in brushed aluminium, bolted to a polished outer lip with exposed hardware. Built at 20 and 21 inches for a Corvette C7 Z06.',
         featured: true,
       },
     }),
     payload.create({
       collection: 'wheels',
       data: {
-        name: 'UE-M204',
-        slug: 'ue-m204',
-        series: modular.id,
+        name: 'UE-T01',
+        slug: 'ue-t01',
+        series: truck.id,
         description:
-          'Directional, twisted spokes and a deep polished lip with a knurled edge, in two-piece construction.',
+          'A polished lattice face of branching spokes in a deep outer lip, drilled for an eight-lug truck hub. Two-piece construction.',
+        featured: true,
+      },
+    }),
+    payload.create({
+      collection: 'wheels',
+      data: {
+        name: 'UE-C02',
+        slug: 'ue-c02',
+        series: competition.id,
+        description:
+          'A monoblock beadlock: directional, twisted spokes inside a bolted beadlock ring with a knurled edge, built for low-pressure launches.',
         featured: true,
       },
     }),
