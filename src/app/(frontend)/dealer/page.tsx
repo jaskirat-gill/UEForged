@@ -8,6 +8,7 @@ import { getCurrentDealer } from '@/lib/dealerAuth'
 import { orderStatusLabel } from '@/lib/orderStatus'
 import { formatMoney } from '@/lib/orderBilling'
 import { DealerHeader } from '@/components/dealer/DealerHeader'
+import { getDealerStanding } from '@/lib/dealerTiers'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,18 +22,21 @@ export default async function DealerDashboard() {
   if (!dealer) redirect('/dealer/login')
 
   const payload = await getPayload({ config: await config })
-  const orders = await payload.find({
-    collection: 'orders',
-    where: { dealer: { equals: dealer.id } },
-    sort: '-createdAt',
-    limit: 50,
-    depth: 1,
-  })
+  const [orders, standing] = await Promise.all([
+    payload.find({
+      collection: 'orders',
+      where: { dealer: { equals: dealer.id } },
+      sort: '-createdAt',
+      limit: 50,
+      depth: 1,
+    }),
+    getDealerStanding(payload, dealer),
+  ])
 
   return (
     <div className="pt-20 min-h-screen">
       <div className="max-w-6xl mx-auto px-6 py-16 md:py-24 space-y-10">
-        <DealerHeader dealer={dealer} active="orders" />
+        <DealerHeader dealer={dealer} standing={standing} active="orders" />
 
         <section>
           <h2 className="font-display text-3xl tracking-wider text-text uppercase">Your orders</h2>

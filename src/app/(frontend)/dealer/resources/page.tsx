@@ -10,6 +10,7 @@ import { getUsdCadRate, usdToCad } from '@/lib/exchangeRate'
 import type { PricingOption } from '@/lib/wheelPricing'
 import { catalog } from '@/data/catalog'
 import { DealerHeader } from '@/components/dealer/DealerHeader'
+import { DEALER_TIERS, getDealerStanding, TIER_WINDOW_DAYS } from '@/lib/dealerTiers'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,6 +21,7 @@ export const metadata = {
 
 const SECTIONS = [
   { id: 'price-chart', label: 'Price chart' },
+  { id: 'tiers', label: 'Dealer tiers' },
   { id: 'adjustments', label: 'Adjustments' },
   { id: 'designs', label: 'Designs' },
   { id: 'finishes', label: 'Finishes' },
@@ -43,12 +45,13 @@ export default async function DealerResources() {
   if (!dealer) redirect('/dealer/login')
 
   const payload = await getPayload({ config: await config })
-  const [pricing, wheels, fx] = await Promise.all([
+  const [pricing, wheels, fx, standing] = await Promise.all([
     payload.findGlobal({ slug: 'wheel-pricing' }),
     payload.find({ collection: 'wheels', limit: 200, depth: 2, sort: 'name' }),
     getUsdCadRate(),
+    getDealerStanding(payload, dealer),
   ])
-  const discount = dealer.discountPercent ?? 0
+  const discount = standing.discountPercent
   const chart = buildPriceChart(pricing, wheels.docs, discount)
 
   const usd = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US')}`
@@ -85,7 +88,7 @@ export default async function DealerResources() {
   return (
     <div className="pt-20 min-h-screen">
       <div className="max-w-6xl mx-auto px-6 py-16 md:py-24 space-y-10">
-        <DealerHeader dealer={dealer} active="resources" />
+        <DealerHeader dealer={dealer} standing={standing} active="resources" />
 
         <nav aria-label="On this page" className="flex flex-wrap gap-x-6 gap-y-2">
           {SECTIONS.map((s) => (
@@ -136,6 +139,41 @@ export default async function DealerResources() {
                   </tbody>
                 </table>
               </div>
+            )}
+          </Section>
+
+          <Section
+            id="tiers"
+            title="Dealer tiers"
+            intro={`Your concession grows with your volume: sets of four wheels ordered in the last ${TIER_WINDOW_DAYS} days, counted once an order goes into production.${standing.mode === 'manual' ? ' Your account has a fixed concession agreed with UEForged.' : ''}`}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {DEALER_TIERS.map((t, i) => {
+                const next = DEALER_TIERS[i + 1]
+                const current = standing.mode === 'auto' && standing.tier.name === t.name
+                return (
+                  <div
+                    key={t.name}
+                    className={`border p-5 ${current ? 'border-gold bg-surface' : 'border-border bg-surface/50'}`}
+                    aria-current={current ? 'true' : undefined}
+                  >
+                    <p className="font-body text-[11px] uppercase tracking-[0.2em] text-text-muted">
+                      {next ? `${t.minSets}–${next.minSets - 1} sets` : `${t.minSets}+ sets`}
+                    </p>
+                    <h3 className="mt-2 font-display text-2xl tracking-wider text-text uppercase">{t.name}</h3>
+                    <p className="mt-1 font-body text-lg text-gold">{t.discountPercent}% off retail</p>
+                    {current && <p className="mt-2 font-body text-xs uppercase tracking-wider text-text">Your tier</p>}
+                  </div>
+                )
+              })}
+            </div>
+            {standing.mode === 'auto' && (
+              <p className="mt-4 font-body text-sm text-text-muted">
+                You have {standing.sets} {standing.sets === 1 ? 'set' : 'sets'} counted.
+                {standing.nextTier && standing.setsToNextTier !== null
+                  ? ` ${standing.setsToNextTier} more ${standing.setsToNextTier === 1 ? 'set' : 'sets'} moves you to ${standing.nextTier.name} at ${standing.nextTier.discountPercent}% off.`
+                  : ' You are at the top tier.'}
+              </p>
             )}
           </Section>
 

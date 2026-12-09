@@ -623,9 +623,17 @@ export interface Dealer {
    */
   region?: string | null;
   /**
-   * Percentage off retail list price, applied to this dealer’s prices in the dealer portal.
+   * Automatic sets the concession from sets of 4 wheels ordered in the last 365 days (orders in production, shipped or delivered). Partner 0+ sets: 15% · Silver 4+ sets: 20% · Gold 10+ sets: 25% · Platinum 20+ sets: 30%
    */
-  discountPercent: number;
+  tierMode: 'auto' | 'manual';
+  /**
+   * Worked out live from this dealer’s orders.
+   */
+  currentTier?: string | null;
+  /**
+   * Only used when the dealer tier is set to Manual. Percentage off retail list price.
+   */
+  discountPercent?: number | null;
   /**
    * Untick to block this dealer from logging in.
    */
@@ -1182,6 +1190,8 @@ export interface DealersSelect<T extends boolean = true> {
   contactName?: T;
   phone?: T;
   region?: T;
+  tierMode?: T;
+  currentTier?: T;
   discountPercent?: T;
   active?: T;
   notes?: T;
