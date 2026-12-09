@@ -1339,6 +1339,10 @@ export interface SiteSetting {
 export interface WheelPricing {
   id: string;
   /**
+   * Retail list price per wheel for the smallest size, monoblock, before size, construction and option adjustments. The dealer price chart starts from this. It is never shown on the public site. Leave empty to use the lowest starting price set on a design.
+   */
+  basePricePerWheel?: number | null;
+  /**
    * Per-wheel price adjustments by diameter (e.g. 19", 20", 21").
    */
   diameterOptions?:
@@ -1416,6 +1420,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "wheel-pricing_select".
  */
 export interface WheelPricingSelect<T extends boolean = true> {
+  basePricePerWheel?: T;
   diameterOptions?:
     | T
     | {

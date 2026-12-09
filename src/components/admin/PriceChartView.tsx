@@ -112,9 +112,9 @@ export async function PriceChartView({ initPageResult, params, searchParams }: A
             <div className="price-chart__card">
               <h3>No pricing set yet</h3>
               <p className="price-chart__muted">
-                Add size, width, construction and beadlock adjustments in{' '}
-                <Link href="/admin/globals/wheel-pricing">Wheel Pricing</Link>, and a starting price on each design in{' '}
-                <Link href="/admin/collections/wheels">Wheels</Link>. This chart fills in automatically.
+                Add a base price and the size, width, construction and beadlock adjustments in{' '}
+                <Link href="/admin/globals/wheel-pricing">Wheel Pricing</Link> (or a starting price on each design in{' '}
+                <Link href="/admin/collections/wheels">Wheels</Link>). This chart fills in automatically.
               </p>
             </div>
           ) : (
@@ -182,7 +182,7 @@ export async function PriceChartView({ initPageResult, params, searchParams }: A
                       {typeof w.startingPricePerWheel === 'number' ? (
                         <Money amount={w.startingPricePerWheel} rate={rate} />
                       ) : (
-                        <span className="price-chart__muted">Not set</span>
+                        <span className="price-chart__muted">Not set (uses base price, not shown publicly)</span>
                       )}
                     </td>
                   </tr>

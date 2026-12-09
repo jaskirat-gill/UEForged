@@ -29,10 +29,12 @@ export function buildPriceChart(
   const constructions = (pricing?.constructionOptions ?? []) as PricingOption[]
   const beadlocks = (pricing?.beadlockOptions ?? []) as PricingOption[]
 
+  // The dealer-only base price wins; otherwise fall back to the lowest public starting price on a design.
   const starting = wheels
     .map((w) => w.startingPricePerWheel)
     .filter((p): p is number => typeof p === 'number' && p > 0)
-  const base = starting.length ? Math.min(...starting) : null
+  const configuredBase = typeof pricing?.basePricePerWheel === 'number' && pricing.basePricePerWheel > 0 ? pricing.basePricePerWheel : null
+  const base = configuredBase ?? (starting.length ? Math.min(...starting) : null)
 
   const columns: PricingOption[] = [
     ...(constructions.length ? constructions : [{ label: 'Base', value: 'base', priceDelta: 0 }]),

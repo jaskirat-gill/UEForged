@@ -220,11 +220,14 @@ export default async function DealerResources() {
                             </div>
                             <div className="p-3">
                               <p className="font-display text-lg tracking-wider text-text">{w.name}</p>
-                              {typeof w.startingPricePerWheel === 'number' && (
-                                <p className="font-body text-xs text-text-muted">
-                                  From {usd(applyDiscount(w.startingPricePerWheel, discount))} / wheel
-                                </p>
-                              )}
+                              {(() => {
+                                const from = typeof w.startingPricePerWheel === 'number' ? w.startingPricePerWheel : chart.base
+                                return from !== null ? (
+                                  <p className="font-body text-xs text-text-muted">
+                                    From {usd(applyDiscount(from, discount))} / wheel
+                                  </p>
+                                ) : null
+                              })()}
                               <Link
                                 href={`/dealer/order?wheel=${w.slug}`}
                                 className="mt-2 inline-block font-body text-[11px] uppercase tracking-wider text-gold hover:text-gold-highlight"

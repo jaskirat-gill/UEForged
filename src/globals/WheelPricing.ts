@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { staffOnly } from '../access/roles'
+import { isDealerUser, isStaffUser, staffOnly } from '../access/roles'
 
 export const WheelPricing: GlobalConfig = {
   slug: 'wheel-pricing',
@@ -9,6 +9,18 @@ export const WheelPricing: GlobalConfig = {
     update: staffOnly,
   },
   fields: [
+    {
+      name: 'basePricePerWheel',
+      type: 'number',
+      label: 'Base price per wheel (dealer chart)',
+      min: 0,
+      // Kept off the public API: only staff and signed-in dealers can read it.
+      access: { read: ({ req }) => isStaffUser(req) || isDealerUser(req) },
+      admin: {
+        description:
+          'Retail list price per wheel for the smallest size, monoblock, before size, construction and option adjustments. The dealer price chart starts from this. It is never shown on the public site. Leave empty to use the lowest starting price set on a design.',
+      },
+    },
     {
       name: 'diameterOptions',
       type: 'array',
