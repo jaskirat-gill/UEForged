@@ -259,6 +259,25 @@ export const catalog = {
       wheelSlug: 'ue-s09',
     },
     {
+      code: 'UE-S10',
+      series: 'Street',
+      finish: 'Satin Bronze',
+      summary:
+        'Five forked spokes split again into Y-shaped branches that run out to the lip, forged as a monoblock in satin bronze with a machined lip edge. Built for a Mercedes-Benz E400 coupe.',
+      hero: img('s10-1.jpg', 'UE-S10 in satin bronze with red calipers on a Mercedes-Benz E400', '50% 50%'),
+      gallery: [
+        img('s10-2.jpg', 'UE-S10 on the E400, low angle'),
+        img('s10-3.jpg', 'Mercedes-Benz E400 coupe on UE-S10 wheels'),
+        img('s10-4.jpg', 'UE-S10 centre detail'),
+      ],
+      specs: [
+        { label: 'Construction', value: 'Forged monoblock' },
+        { label: 'Fitment', value: 'Made to your PCD, offset and hub bore' },
+        { label: 'Finish', value: 'Satin bronze, machined lip edge' },
+      ],
+      wheelSlug: 'ue-s10',
+    },
+    {
       code: 'UE-C01',
       series: 'Competition',
       finish: 'Gloss Black',
