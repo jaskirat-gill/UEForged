@@ -54,10 +54,13 @@ export function trackPageView(path: string): void {
   window.gtag?.('event', 'page_view', { page_path: path, page_location: window.location.href })
 }
 
-/** A customer placed an order request: the conversion the ads optimise for. */
-export function trackLead(eventId: string): void {
-  window.fbq?.('track', 'Lead', {}, { eventID: eventId })
-  window.gtag?.('event', 'generate_lead', { form: 'order' })
+/**
+ * A customer sent an order request or a quote request: the conversion the ads optimise for.
+ * Google Ads imports GA4 generate_lead as its primary conversion, so both forms send it.
+ */
+export function trackLead(eventId: string, form: 'order' | 'quote' = 'order'): void {
+  window.fbq?.('track', 'Lead', { content_category: form }, { eventID: eventId })
+  window.gtag?.('event', 'generate_lead', { form })
   const ads = window.__uefTracking
   if (ads?.adsId && ads.adsLeadLabel) {
     window.gtag?.('event', 'conversion', { send_to: `${ads.adsId}/${ads.adsLeadLabel}`, transaction_id: eventId })
@@ -68,4 +71,10 @@ export function trackLead(eventId: string): void {
 export function trackContact(eventId: string): void {
   window.fbq?.('track', 'Contact', {}, { eventID: eventId })
   window.gtag?.('event', 'contact', { form: 'contact' })
+}
+
+/** A visitor tapped the WhatsApp chat button. */
+export function trackWhatsApp(eventId: string): void {
+  window.fbq?.('track', 'Contact', { method: 'whatsapp' }, { eventID: eventId })
+  window.gtag?.('event', 'contact', { form: 'whatsapp' })
 }

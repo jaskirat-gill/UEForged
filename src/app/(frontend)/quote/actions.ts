@@ -45,8 +45,9 @@ export async function submitInquiry(input: InquiryFormValues): Promise<{ ok: tru
       },
     })
 
+    // Quote requests are leads: the browser fires the matching Lead with the same event id.
     const metaConversion = sendMetaConversion({
-      eventName: 'Contact',
+      eventName: 'Lead',
       tracking: data.tracking,
       path: '/quote',
       email: data.email,

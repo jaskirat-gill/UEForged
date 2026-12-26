@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { inquirySchema, type InquiryFormValues } from '@/lib/inquirySchema'
 import { readAttribution } from '@/lib/attributionClient'
-import { newTracking, trackContact } from '@/lib/tracking'
+import { newTracking, trackLead } from '@/lib/tracking'
 import { motion } from 'framer-motion'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -63,7 +63,7 @@ export function QuoteForm({ wheels, prefilledWheel }: QuoteFormProps) {
       tracking,
     })
     if (result.ok) {
-      trackContact(tracking.eventId)
+      trackLead(tracking.eventId, 'quote')
       setSuccess(true)
     } else {
       setSubmitError(result.error)
