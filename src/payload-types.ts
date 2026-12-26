@@ -381,7 +381,7 @@ export interface Inquiry {
   firstName?: string | null;
   lastName?: string | null;
   name: string;
-  email: string;
+  email?: string | null;
   phone?: string | null;
   carDetails?: {
     make?: string | null;

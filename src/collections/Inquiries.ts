@@ -32,7 +32,7 @@ export const Inquiries: CollectionConfig = {
     {
       name: 'email',
       type: 'email',
-      required: true,
+      // Quote requests may give a phone number instead of an email.
     },
     {
       name: 'phone',

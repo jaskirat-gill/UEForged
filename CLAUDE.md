@@ -51,7 +51,7 @@ Everyday one-off edits are easier in the admin panel — the API is for bulk/scr
 ssh root@129.212.166.116 'bash /var/www/ueforged/deploy.sh'
 ```
 
-`deploy.sh` does: `git pull` → `pnpm install` → `pnpm build` → `pm2 restart ue-forged`.
+`deploy.sh` does: `git pull` → copies the source to `/var/www/ueforged-build` → `pnpm install` + `pnpm build` there → swaps the new `.next` into `/var/www/ueforged` → `pm2 restart ue-forged`. The live site keeps serving its old build while the new one builds, so it's only down for the few seconds of the restart (building in place used to break every page for the whole ~10-minute build).
 
 **The 1GB droplet builds slowly** (leans on swap, ~10 min). For faster deploys, build locally and ship the artifact:
 

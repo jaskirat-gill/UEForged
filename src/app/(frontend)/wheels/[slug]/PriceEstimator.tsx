@@ -4,8 +4,10 @@ import React, { useMemo, useState } from 'react'
 import { Select } from '@/components/ui/Select'
 import { computePerWheelPrices, type EffectivePricing, type PricingOption } from '@/lib/wheelPricing'
 import { useCurrency, CurrencySwitch } from '@/components/currency/CurrencyProvider'
+import { ButtonLink } from '@/components/ui/Button'
 
 interface PriceEstimatorProps {
+  wheelId: string
   basePriceUsd: number
   fromPriceUsd: number
   rules: EffectivePricing
@@ -18,7 +20,7 @@ const cheapest = (opts: PricingOption[]) =>
 
 const toOptions = (opts: PricingOption[]) => opts.map((o) => ({ value: o.value, label: o.label }))
 
-export function PriceEstimator({ basePriceUsd, fromPriceUsd, rules }: PriceEstimatorProps) {
+export function PriceEstimator({ wheelId, basePriceUsd, fromPriceUsd, rules }: PriceEstimatorProps) {
   const { price: usd, priceSum, currency } = useCurrency()
   const [diameter, setDiameter] = useState(() => cheapest(rules.diameterOptions))
   // Width isn't offered on the site: public prices use the standard (no-surcharge) width.
@@ -105,6 +107,18 @@ export function PriceEstimator({ basePriceUsd, fromPriceUsd, rules }: PriceEstim
         </p>
       </div>
 
+      <ButtonLink
+        href={`/quote?${new URLSearchParams({
+          wheel: wheelId,
+          ...(diameter ? { d: diameter } : {}),
+          ...(construction ? { c: construction } : {}),
+          ...(beadlock ? { b: beadlock } : {}),
+        }).toString()}`}
+        variant="primary"
+        className="w-full"
+      >
+        Get my exact quote
+      </ButtonLink>
     </div>
   )
 }

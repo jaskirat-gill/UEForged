@@ -93,13 +93,15 @@ export function WheelDetailClient({ wheel, basePriceUsd, fromPriceUsd, rules }: 
           </div>
 
           {basePriceUsd != null && fromPriceUsd != null && (
-            <PriceEstimator basePriceUsd={basePriceUsd} fromPriceUsd={fromPriceUsd} rules={rules} />
+            <PriceEstimator wheelId={wheel.id} basePriceUsd={basePriceUsd} fromPriceUsd={fromPriceUsd} rules={rules} />
           )}
 
           <div className="space-y-3">
-            <ButtonLink href={`/quote?wheel=${encodeURIComponent(wheel.id)}`} variant="primary" className="w-full">
-              Get an exact quote
-            </ButtonLink>
+            {(basePriceUsd == null || fromPriceUsd == null) && (
+              <ButtonLink href={`/quote?wheel=${encodeURIComponent(wheel.id)}`} variant="primary" className="w-full">
+                Get my free quote
+              </ButtonLink>
+            )}
             <ButtonLink href={`/order?wheel=${wheel.slug}`} variant="outline" className="w-full">
               Order this design
             </ButtonLink>

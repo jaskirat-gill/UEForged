@@ -16,7 +16,7 @@ export async function sendMetaConversion(event: {
   eventName: 'Lead' | 'Contact'
   tracking: TrackingInput | undefined
   path: string
-  email: string
+  email?: string
   phone?: string
   name?: string
   city?: string
@@ -35,7 +35,7 @@ export async function sendMetaConversion(event: {
   const fbc = c.get('_fbc')?.value || (event.fbclid ? `fb.1.${Date.now()}.${event.fbclid}` : undefined)
 
   const userData: Record<string, unknown> = {
-    em: [sha256(norm(event.email)!)],
+    em: norm(event.email) ? [sha256(norm(event.email)!)] : undefined,
     ph: phoneDigits ? [sha256(phoneDigits)] : undefined,
     fn: norm(firstName) ? [sha256(norm(firstName)!)] : undefined,
     ln: norm(lastName) ? [sha256(norm(lastName)!)] : undefined,

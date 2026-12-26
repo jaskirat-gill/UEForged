@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 
 export type InquiryNotificationSummary = {
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   carDetails?: {
     make?: string | null
@@ -62,7 +62,7 @@ export async function sendInquiryNotification(
 
   const rows: [string, string][] = [
     ['Name', summary.name],
-    ['Email', summary.email],
+    ['Email', summary.email || '—'],
     ['Phone', summary.phone || '—'],
     ['Car', formatCar(summary.carDetails)],
   ]
@@ -110,11 +110,11 @@ export async function sendInquiryNotification(
     '<table style="border-collapse:collapse;">' +
     tableRows +
     '</table>' +
-    '<p style="margin-top:16px;font-size:14px;color:#666;">Reply to: <a href="mailto:' +
-    escapeHtml(summary.email) +
-    '">' +
-    escapeHtml(summary.email) +
-    '</a></p></body></html>'
+    '<p style="margin-top:16px;font-size:14px;color:#666;">Reply to: ' +
+    (summary.email
+      ? '<a href="mailto:' + escapeHtml(summary.email) + '">' + escapeHtml(summary.email) + '</a>'
+      : 'no email given, call or text ' + escapeHtml(summary.phone || '—')) +
+    '</p></body></html>'
 
   await payload.sendEmail({
     to: contactEmail,
