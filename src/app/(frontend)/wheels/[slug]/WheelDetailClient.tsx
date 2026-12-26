@@ -4,16 +4,22 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import type { Wheel, Series } from '@/payload-types'
 import { ButtonLink } from '@/components/ui/Button'
+import type { EffectivePricing } from '@/lib/wheelPricing'
+import { PriceEstimator } from './PriceEstimator'
 
 interface WheelDetailClientProps {
   wheel: Wheel
+  /** Retail USD per wheel before options, from the design or the Wheel Pricing chart. */
+  basePriceUsd: number | null
+  fromPriceUsd: number | null
+  rules: EffectivePricing
 }
 
 function getSeriesName(series: string | Series): string {
   return typeof series === 'object' && series?.name ? series.name : ''
 }
 
-export function WheelDetailClient({ wheel }: WheelDetailClientProps) {
+export function WheelDetailClient({ wheel, basePriceUsd, fromPriceUsd, rules }: WheelDetailClientProps) {
   const [galleryIndex, setGalleryIndex] = useState(0)
   const images = wheel.images ?? []
   const currentImage = images[galleryIndex]?.image
@@ -24,12 +30,11 @@ export function WheelDetailClient({ wheel }: WheelDetailClientProps) {
         ? images[0].image.url
         : null
 
-  const basePrice = wheel.startingPricePerWheel ?? null
 
   return (
     <div className="max-w-7xl mx-auto px-6 pb-24">
       <div className="grid lg:grid-cols-3 gap-12">
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-6 min-w-0">
           <div className="relative aspect-square rounded-lg overflow-hidden bg-surface border border-border">
             {imageUrl ? (
               <Image
@@ -72,7 +77,7 @@ export function WheelDetailClient({ wheel }: WheelDetailClientProps) {
           )}
         </div>
 
-        <div className="lg:sticky lg:top-32 h-fit space-y-6">
+        <div className="lg:sticky lg:top-32 h-fit space-y-6 min-w-0">
           <div>
             <span className="font-body text-xs uppercase tracking-wider text-gold">
               {getSeriesName(wheel.series)}
@@ -87,32 +92,19 @@ export function WheelDetailClient({ wheel }: WheelDetailClientProps) {
             )}
           </div>
 
-          {basePrice && (
-            <div className="border border-border rounded-lg p-4 bg-surface">
-              <p className="font-body text-xs uppercase tracking-wider text-text-muted">
-                Starting at
-              </p>
-              <p className="font-display text-2xl tracking-widest text-gold mt-1">
-                ${basePrice.toLocaleString()}{' '}
-                <span className="font-body text-xs text-text-muted tracking-normal">
-                  / wheel
-                </span>
-              </p>
-              <p className="font-body text-xs text-text-muted mt-2">
-                Final price depends on size, construction and finish.
-              </p>
-            </div>
+          {basePriceUsd != null && fromPriceUsd != null && (
+            <PriceEstimator basePriceUsd={basePriceUsd} fromPriceUsd={fromPriceUsd} rules={rules} />
           )}
 
-          <div className="mt-8 space-y-4">
-            <ButtonLink href={`/order?wheel=${wheel.slug}`} variant="primary" className="w-full">
+          <div className="space-y-3">
+            <ButtonLink href={`/quote?wheel=${encodeURIComponent(wheel.id)}`} variant="primary" className="w-full">
+              Get an exact quote
+            </ButtonLink>
+            <ButtonLink href={`/order?wheel=${wheel.slug}`} variant="outline" className="w-full">
               Order this design
             </ButtonLink>
             <p className="font-body text-sm text-text-muted text-center">
-              Made to order in your size and finish.{' '}
-              <a href="/quote" className="text-gold hover:text-gold-highlight">
-                Questions? Contact us
-              </a>
+              Made to order in your size and finish. Quotes are free, with no deposit needed to ask.
             </p>
           </div>
         </div>

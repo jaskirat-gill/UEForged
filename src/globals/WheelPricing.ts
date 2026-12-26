@@ -14,11 +14,11 @@ export const WheelPricing: GlobalConfig = {
       type: 'number',
       label: 'Base price per wheel (dealer chart)',
       min: 0,
-      // Kept off the public API: only staff and signed-in dealers can read it.
+      // Kept off the public REST API; wheel pages read it on the server to show retail prices.
       access: { read: ({ req }) => isStaffUser(req) || isDealerUser(req) },
       admin: {
         description:
-          'Retail list price per wheel for the smallest size, monoblock, before size, construction and option adjustments. The dealer price chart starts from this. It is never shown on the public site. Leave empty to use the lowest starting price set on a design.',
+          'Retail list price per wheel for the smallest size, monoblock, before size, construction and option adjustments. The dealer price chart starts from this. Also used as the public "From" price and the price estimator on wheel pages (full retail, no dealer discount). Leave empty to use the lowest starting price set on a design.',
       },
     },
     {

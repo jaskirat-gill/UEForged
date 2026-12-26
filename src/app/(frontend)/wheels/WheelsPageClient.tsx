@@ -8,11 +8,14 @@ import type { Wheel, Series } from '@/payload-types'
 interface WheelsPageClientProps {
   initialWheels: Wheel[]
   series: Series[]
+  /** Lowest retail USD per wheel, keyed by wheel id. */
+  fromPrices?: Record<string, number | null>
 }
 
 export function WheelsPageClient({
   initialWheels,
   series,
+  fromPrices = {},
 }: WheelsPageClientProps) {
   const [filterSeries, setFilterSeries] = useState<string | null>(null)
 
@@ -78,7 +81,7 @@ export function WheelsPageClient({
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.4, delay: i * 0.03 }}
             >
-              <WheelCard wheel={wheel} />
+              <WheelCard wheel={wheel} fromPriceUsd={fromPrices[wheel.id]} />
             </motion.div>
           ))}
         </AnimatePresence>

@@ -5,9 +5,12 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { motion, useMotionValue, useTransform } from 'framer-motion'
 import type { Wheel, Media, Series } from '@/payload-types'
+import { useCurrency } from '@/components/currency/CurrencyProvider'
 
 interface WheelCardProps {
   wheel: Wheel
+  /** Lowest retail price per wheel in USD (design price or Wheel Pricing chart). */
+  fromPriceUsd?: number | null
 }
 
 function getFirstImageUrl(wheel: Pick<Wheel, 'images'>): string | null {
@@ -20,7 +23,7 @@ function getSeriesName(series: string | Series): string {
   return typeof series === 'object' && series.name ? series.name : 'Series'
 }
 
-export function WheelCard({ wheel }: WheelCardProps) {
+export function WheelCard({ wheel, fromPriceUsd }: WheelCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -30,7 +33,8 @@ export function WheelCard({ wheel }: WheelCardProps) {
 
   const imageUrl = getFirstImageUrl(wheel)
   const seriesName = getSeriesName(wheel.series)
-  const startingPrice = wheel.startingPricePerWheel ?? null
+  const startingPrice = fromPriceUsd ?? null
+  const { price } = useCurrency()
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return
@@ -87,7 +91,7 @@ export function WheelCard({ wheel }: WheelCardProps) {
           <h3 className="font-display text-2xl tracking-wider text-text mt-1">{wheel.name}</h3>
           {startingPrice != null && (
             <p className="font-body text-sm text-gold mt-2">
-              From ${startingPrice.toLocaleString()} <span className="text-text-muted">/ wheel</span>
+              From {price(startingPrice)} <span className="text-text-muted">/ wheel</span>
             </p>
           )}
           <span className="font-body text-sm text-gold mt-3 inline-block">View details →</span>

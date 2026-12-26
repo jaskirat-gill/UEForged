@@ -182,7 +182,7 @@ export async function PriceChartView({ initPageResult, params, searchParams }: A
                       {typeof w.startingPricePerWheel === 'number' ? (
                         <Money amount={w.startingPricePerWheel} rate={rate} />
                       ) : (
-                        <span className="price-chart__muted">Not set (uses base price, not shown publicly)</span>
+                        <span className="price-chart__muted">Not set (uses base price)</span>
                       )}
                     </td>
                   </tr>

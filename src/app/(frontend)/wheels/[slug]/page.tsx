@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { WheelDetailClient } from './WheelDetailClient'
+import { getPublicPricing, basePriceFor, fromPriceFor, publicRulesFor } from '@/lib/publicPricing'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,9 +44,16 @@ export default async function WheelDetailPage({ params }: PageProps) {
   const wheel = wheelsRes.docs[0]
   if (!wheel) notFound()
 
+  const publicPricing = await getPublicPricing()
+
   return (
     <div className="pt-20">
-      <WheelDetailClient wheel={wheel} />
+      <WheelDetailClient
+        wheel={wheel}
+        basePriceUsd={basePriceFor(wheel, publicPricing.basePriceUsd)}
+        fromPriceUsd={fromPriceFor(wheel, publicPricing)}
+        rules={publicRulesFor(wheel, publicPricing.pricing)}
+      />
     </div>
   )
 }

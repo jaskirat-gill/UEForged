@@ -9,6 +9,10 @@ import { AttributionCapture } from '@/components/AttributionCapture'
 import { TrackingScripts } from '@/components/tracking/TrackingScripts'
 import { TrackingRuntime } from '@/components/tracking/TrackingRuntime'
 import { getTrackingConfig, hasTracking } from '@/lib/trackingConfig'
+import { headers } from 'next/headers'
+import { CurrencyProvider } from '@/components/currency/CurrencyProvider'
+import { getCurrencyRates } from '@/lib/exchangeRate'
+import { guessCurrencyFromHeader } from '@/lib/currency'
 
 const bebas = Bebas_Neue({
   weight: '400',
@@ -60,6 +64,8 @@ const organizationJsonLd = {
 export default async function FrontendLayout(props: { children: React.ReactNode }) {
   const { children } = props
   const tracking = getTrackingConfig()
+  const [{ rates }, requestHeaders] = await Promise.all([getCurrencyRates(), headers()])
+  const initialCurrency = guessCurrencyFromHeader(requestHeaders.get('accept-language'))
 
   return (
     <html lang="en" className={`${bebas.variable} ${cormorant.variable} ${dmSans.variable}`}>
@@ -71,9 +77,11 @@ export default async function FrontendLayout(props: { children: React.ReactNode 
         <TrackingScripts config={tracking} />
         <AttributionCapture />
         <CursorGlow />
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer showCookieSettings={hasTracking(tracking)} />
+        <CurrencyProvider rates={rates} initialCurrency={initialCurrency}>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer showCookieSettings={hasTracking(tracking)} />
+        </CurrencyProvider>
         {hasTracking(tracking) && <TrackingRuntime />}
       </body>
     </html>

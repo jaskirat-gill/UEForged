@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { FadeUpOnScroll } from '@/components/animations/FadeUpOnScroll'
 import { WheelCard } from './WheelCard'
+import { getPublicPricing, fromPriceFor } from '@/lib/publicPricing'
 
 async function getFeaturedWheels() {
   const payload = await getPayload({ config: await config })
@@ -21,7 +22,7 @@ interface FeaturedWheelsProps {
 }
 
 export async function FeaturedWheels({ backgroundImageUrl }: FeaturedWheelsProps) {
-  const wheels = await getFeaturedWheels()
+  const [wheels, publicPricing] = await Promise.all([getFeaturedWheels(), getPublicPricing()])
   if (wheels.length === 0) return null
 
   return (
@@ -52,7 +53,7 @@ export async function FeaturedWheels({ backgroundImageUrl }: FeaturedWheelsProps
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
           {wheels.slice(0, 6).map((wheel, i) => (
             <FadeUpOnScroll key={wheel.id} delay={i * 0.1}>
-              <WheelCard wheel={wheel} />
+              <WheelCard wheel={wheel} fromPriceUsd={fromPriceFor(wheel, publicPricing)} />
             </FadeUpOnScroll>
           ))}
         </div>

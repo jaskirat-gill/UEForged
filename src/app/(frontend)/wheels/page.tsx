@@ -3,22 +3,25 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { WheelsPageClient } from './WheelsPageClient'
 import type { Wheel, Series } from '@/payload-types'
+import { getPublicPricing, fromPriceFor } from '@/lib/publicPricing'
 
 export const dynamic = 'force-dynamic'
 
 async function getWheelsPageData() {
   const payload = await getPayload({ config: await config })
-  const [wheels, series] = await Promise.all([
+  const [wheels, series, publicPricing] = await Promise.all([
     payload.find({
       collection: 'wheels',
       limit: 100,
       depth: 2,
     }),
     payload.find({ collection: 'series', limit: 50 }),
+    getPublicPricing(),
   ])
   return {
     wheels: wheels.docs,
     series: series.docs as Series[],
+    fromPrices: Object.fromEntries(wheels.docs.map((w) => [w.id, fromPriceFor(w as Wheel, publicPricing)])),
   }
 }
 
@@ -35,6 +38,7 @@ export default async function WheelsPage() {
       <WheelsPageClient
         initialWheels={data.wheels as Wheel[]}
         series={data.series}
+        fromPrices={data.fromPrices}
       />
     </div>
   )

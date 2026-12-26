@@ -5,13 +5,13 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ButtonLink } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
+import { CurrencySwitch } from '@/components/currency/CurrencyProvider'
 
 const navLinks = [
   { href: '/catalog', label: 'Catalog' },
   { href: '/wheels', label: 'Wheels' },
   { href: '/builds', label: 'Builds' },
   { href: '/order', label: 'Order' },
-  { href: '/quote', label: 'Contact' },
 ]
 
 export function Header() {
@@ -24,7 +24,10 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // The phone menu sits outside <header>: the header's backdrop-blur would otherwise
+  // trap the fixed overlay inside the 80px bar once the page is scrolled.
   return (
+    <>
     <header
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
@@ -53,12 +56,20 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden md:block">
-          <ButtonLink href="/order" variant="outline">
-            Start an Order
+        <div className="hidden md:flex items-center gap-4">
+          <CurrencySwitch id="currency-desktop" />
+          <ButtonLink href="/quote" variant="primary">
+            Get a Quote
           </ButtonLink>
+          <span className="hidden lg:inline-flex">
+            <ButtonLink href="/order" variant="outline">
+              Start an Order
+            </ButtonLink>
+          </span>
         </div>
 
+        <div className="md:hidden flex items-center gap-3">
+        <CurrencySwitch id="currency-mobile" />
         <button
           type="button"
           className="md:hidden flex flex-col gap-1.5 w-8 h-8 justify-center items-center text-gold"
@@ -69,8 +80,10 @@ export function Header() {
           <span className="block w-6 h-px bg-current" />
           <span className="block w-6 h-px bg-current" />
         </button>
+        </div>
       </div>
 
+    </header>
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -108,7 +121,11 @@ export function Header() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
+                className="flex flex-col items-center gap-4"
               >
+                <ButtonLink href="/quote" variant="primary" className="text-lg px-10 py-4">
+                  Get a Quote
+                </ButtonLink>
                 <ButtonLink href="/order" variant="outline" className="text-lg px-10 py-4">
                   Start an Order
                 </ButtonLink>
@@ -117,6 +134,6 @@ export function Header() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   )
 }
