@@ -4,9 +4,9 @@ import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
-import { generatePayloadCookie } from 'payload/shared'
 import config from '@/payload.config'
 import { getCurrentDealer } from '@/lib/dealerAuth'
+import { setDealerSessionCookie } from '@/lib/dealerSession'
 import { sendOrderCommentNotification } from '@/lib/sendOrderNotification'
 
 export type DealerLoginState = { error: string | null; username?: string }
@@ -24,19 +24,7 @@ export async function loginDealer(_prev: DealerLoginState, formData: FormData): 
     })
     if (!result.token) return { error: 'Login failed. Please try again.', username: identifier }
 
-    const cookie = generatePayloadCookie({
-      collectionAuthConfig: payload.collections.dealers.config.auth,
-      cookiePrefix: payload.config.cookiePrefix,
-      token: result.token,
-      returnCookieAsObject: true,
-    })
-    ;(await cookies()).set(cookie.name, cookie.value ?? '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      expires: cookie.expires ? new Date(cookie.expires) : undefined,
-    })
+    await setDealerSessionCookie(payload, result.token)
   } catch (e) {
     const message = e instanceof Error ? e.message : ''
     if (message.includes('inactive')) return { error: message, username: identifier }

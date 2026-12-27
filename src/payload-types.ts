@@ -78,6 +78,7 @@ export interface Config {
     inquiries: Inquiry;
     orders: Order;
     dealers: Dealer;
+    'dealer-invites': DealerInvite;
     'order-media': OrderMedia;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -96,6 +97,7 @@ export interface Config {
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     dealers: DealersSelect<false> | DealersSelect<true>;
+    'dealer-invites': DealerInvitesSelect<false> | DealerInvitesSelect<true>;
     'order-media': OrderMediaSelect<false> | OrderMediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -689,6 +691,34 @@ export interface OrderMedia {
   focalY?: number | null;
 }
 /**
+ * Type a dealer's email and save: they get an invite email right away, and set up their own business name, contact details and password. Links work for 14 days.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dealer-invites".
+ */
+export interface DealerInvite {
+  id: string;
+  /**
+   * The dealer’s email. Saving sends the invite.
+   */
+  email: string;
+  /**
+   * Tick and save to email a fresh link (for an expired invite, or a dealer who forgot their password).
+   */
+  sendAgain?: boolean | null;
+  status?: ('pending' | 'accepted') | null;
+  sentAt?: string | null;
+  expiresAt?: string | null;
+  acceptedAt?: string | null;
+  /**
+   * Filled in once the dealer sets up their account.
+   */
+  dealer?: (string | null) | Dealer;
+  tokenHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -751,6 +781,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'dealers';
         value: string | Dealer;
+      } | null)
+    | ({
+        relationTo: 'dealer-invites';
+        value: string | DealerInvite;
       } | null)
     | ({
         relationTo: 'order-media';
@@ -1212,6 +1246,22 @@ export interface DealersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dealer-invites_select".
+ */
+export interface DealerInvitesSelect<T extends boolean = true> {
+  email?: T;
+  sendAgain?: T;
+  status?: T;
+  sentAt?: T;
+  expiresAt?: T;
+  acceptedAt?: T;
+  dealer?: T;
+  tokenHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

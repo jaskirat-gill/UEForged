@@ -19,8 +19,8 @@ export default async function DealerLoginPage() {
         <p className="font-body text-xs uppercase tracking-[0.4em] text-gold">Authorized dealers</p>
         <h1 className="mt-4 font-display text-5xl tracking-widest text-text uppercase">Dealer login</h1>
         <p className="mt-4 font-body text-sm text-text-muted">
-          Sign in with the username and password UEForged gave you. Need access or a password reset? Contact
-          your UEForged representative.
+          Sign in with your username or email. New dealer, or forgot your password? Ask your UEForged contact
+          to send you an invite link.
         </p>
         <div className="mt-10 border border-border bg-surface p-8">
           <LoginForm />
