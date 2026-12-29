@@ -79,13 +79,18 @@ export interface Config {
     orders: Order;
     dealers: Dealer;
     'dealer-invites': DealerInvite;
+    affiliates: Affiliate;
     'order-media': OrderMedia;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    affiliates: {
+      orders: 'orders';
+    };
+  };
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -98,6 +103,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     dealers: DealersSelect<false> | DealersSelect<true>;
     'dealer-invites': DealerInvitesSelect<false> | DealerInvitesSelect<true>;
+    affiliates: AffiliatesSelect<false> | AffiliatesSelect<true>;
     'order-media': OrderMediaSelect<false> | OrderMediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -526,6 +532,19 @@ export interface Order {
     firstSeen?: string | null;
   };
   /**
+   * Set when the customer used a code. Its discount comes off automatically when you add prices.
+   */
+  affiliate?: (string | null) | Affiliate;
+  affiliateCode?: string | null;
+  affiliateDiscountPercent?: number | null;
+  affiliateCommissionPercent?: number | null;
+  affiliateDiscountAmount?: number | null;
+  /**
+   * Worked out from the wheels subtotal when you save.
+   */
+  commission?: number | null;
+  commissionPaid?: boolean | null;
+  /**
    * Shown to the dealer on their order page. Totals, tax and balance are calculated when you save.
    */
   billing?: {
@@ -665,6 +684,44 @@ export interface Dealer {
   collection: 'dealers';
 }
 /**
+ * Affiliate and discount codes. Customers type the code on the order page, or use the link https://ueforged.com/?ref=THEIRCODE (any page works), which fills it in for them. The discount comes off the order automatically when you add prices.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "affiliates".
+ */
+export interface Affiliate {
+  id: string;
+  /**
+   * Who the code belongs to (a person, shop or promotion).
+   */
+  name: string;
+  email?: string | null;
+  /**
+   * What customers type at checkout. Saved in capitals.
+   */
+  code: string;
+  /**
+   * Taken off the wheels subtotal. Use 0 to track sales without a discount.
+   */
+  discountPercent: number;
+  /**
+   * The affiliate’s share of the wheels subtotal, before the customer discount, shipping and tax.
+   */
+  commissionPercent: number;
+  /**
+   * Untick to stop the code working.
+   */
+  active?: boolean | null;
+  notes?: string | null;
+  orders?: {
+    docs?: (string | Order)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Upload these from an order’s Photos section. Only staff and the order’s dealer can see them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -785,6 +842,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'dealer-invites';
         value: string | DealerInvite;
+      } | null)
+    | ({
+        relationTo: 'affiliates';
+        value: string | Affiliate;
       } | null)
     | ({
         relationTo: 'order-media';
@@ -1148,6 +1209,13 @@ export interface OrdersSelect<T extends boolean = true> {
         referrer?: T;
         firstSeen?: T;
       };
+  affiliate?: T;
+  affiliateCode?: T;
+  affiliateDiscountPercent?: T;
+  affiliateCommissionPercent?: T;
+  affiliateDiscountAmount?: T;
+  commission?: T;
+  commissionPaid?: T;
   billing?:
     | T
     | {
@@ -1260,6 +1328,22 @@ export interface DealerInvitesSelect<T extends boolean = true> {
   acceptedAt?: T;
   dealer?: T;
   tokenHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "affiliates_select".
+ */
+export interface AffiliatesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  code?: T;
+  discountPercent?: T;
+  commissionPercent?: T;
+  active?: T;
+  notes?: T;
+  orders?: T;
   updatedAt?: T;
   createdAt?: T;
 }

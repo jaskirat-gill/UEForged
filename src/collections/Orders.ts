@@ -3,6 +3,7 @@ import { isStaffUser, staffOnly } from '../access/roles'
 import { ORDER_PHOTO_STAGES, ORDER_STATUS_OPTIONS } from '../lib/orderStatus'
 import { computeBilling, PAYMENT_STATUS_OPTIONS } from '../lib/orderBilling'
 import { attributionField } from './fields/attribution'
+import { affiliateCommission, affiliateDiscount } from '../lib/affiliates'
 
 /** Order references look like UEF-2611-7K3Q (year+month, then 4 random characters). */
 function generateOrderNumber(): string {
@@ -78,11 +79,50 @@ export const Orders: CollectionConfig = {
       },
     ],
     beforeChange: [
+      async ({ data, req, originalDoc }) => {
+        // Staff can attach an affiliate by hand; copy its code and rates onto the order then.
+        const affiliateId =
+          typeof data.affiliate === 'object' && data.affiliate ? data.affiliate.id : data.affiliate
+        const prevId =
+          typeof originalDoc?.affiliate === 'object' && originalDoc?.affiliate
+            ? originalDoc.affiliate.id
+            : originalDoc?.affiliate
+        if (affiliateId && (affiliateId !== prevId || data.affiliateCommissionPercent == null)) {
+          const a = await req.payload
+            .findByID({ collection: 'affiliates', id: affiliateId, depth: 0, overrideAccess: true })
+            .catch(() => null)
+          if (a) {
+            data.affiliateCode = a.code
+            data.affiliateDiscountPercent = a.discountPercent ?? 0
+            data.affiliateCommissionPercent = a.commissionPercent ?? 0
+          }
+        } else if (data.affiliate === null) {
+          data.affiliateCode = null
+          data.affiliateDiscountPercent = null
+          data.affiliateCommissionPercent = null
+        }
+        return data
+      },
       ({ data, operation, req, originalDoc }) => {
         // Recalculate pricing whenever billing or costs change. Totals are stored so the
         // admin list and dealer portal can show them without recomputing.
         if (data.billing || data.costs) {
           const billing = { ...(originalDoc?.billing ?? {}), ...(data.billing ?? {}) }
+          // An affiliate code's discount is filled in automatically and kept in step with the
+          // subtotal, until staff type a different discount by hand.
+          const discountPct = Number(data.affiliateDiscountPercent ?? originalDoc?.affiliateDiscountPercent) || 0
+          const commissionPct = Number(data.affiliateCommissionPercent ?? originalDoc?.affiliateCommissionPercent) || 0
+          const subtotalNow = computeBilling(billing).subtotal
+          const prevAuto = originalDoc?.affiliateDiscountAmount ?? null
+          const discountUntouched =
+            billing.discount == null || (prevAuto != null && Number(billing.discount) === Number(prevAuto))
+          if (discountPct > 0 && discountUntouched) {
+            billing.discount = affiliateDiscount(subtotalNow, discountPct)
+            data.affiliateDiscountAmount = billing.discount
+          } else if (!discountUntouched) {
+            data.affiliateDiscountAmount = null
+          }
+          data.commission = commissionPct > 0 ? affiliateCommission(subtotalNow, commissionPct) : null
           const result = computeBilling(billing)
           data.billing = {
             ...billing,
@@ -283,6 +323,26 @@ export const Orders: CollectionConfig = {
     { name: 'neededBy', type: 'text', label: 'Needed by' },
     { name: 'notes', type: 'textarea' },
     attributionField,
+    {
+      name: 'affiliate',
+      type: 'relationship',
+      relationTo: 'affiliates',
+      label: 'Affiliate / discount code',
+      access: { read: ({ req }) => isStaffUser(req) },
+      admin: { position: 'sidebar', description: 'Set when the customer used a code. Its discount comes off automatically when you add prices.' },
+    },
+    { name: 'affiliateCode', type: 'text', label: 'Code used', access: { read: ({ req }) => isStaffUser(req) }, admin: { position: 'sidebar', readOnly: true, condition: (d) => Boolean(d?.affiliate) } },
+    { name: 'affiliateDiscountPercent', type: 'number', label: 'Code discount (%)', access: { read: ({ req }) => isStaffUser(req) }, admin: { position: 'sidebar', readOnly: true, condition: (d) => Boolean(d?.affiliate) } },
+    { name: 'affiliateCommissionPercent', type: 'number', label: 'Commission (%)', access: { read: ({ req }) => isStaffUser(req) }, admin: { position: 'sidebar', readOnly: true, condition: (d) => Boolean(d?.affiliate) } },
+    { name: 'affiliateDiscountAmount', type: 'number', access: { read: ({ req }) => isStaffUser(req) }, admin: { hidden: true } },
+    {
+      name: 'commission',
+      type: 'number',
+      label: 'Commission owed',
+      access: { read: ({ req }) => isStaffUser(req) },
+      admin: { position: 'sidebar', readOnly: true, condition: (d) => Boolean(d?.affiliate), description: 'Worked out from the wheels subtotal when you save.' },
+    },
+    { name: 'commissionPaid', type: 'checkbox', label: 'Commission paid', access: { read: ({ req }) => isStaffUser(req) }, admin: { position: 'sidebar', condition: (d) => Boolean(d?.affiliate) } },
     {
       name: 'billing',
       type: 'group',

@@ -18,7 +18,7 @@ import {
   SUSPENSION_OPTIONS,
   type OrderFormValues,
 } from '@/lib/orderSchema'
-import { submitOrder } from './actions'
+import { checkDiscountCode, submitOrder, type DiscountCheck } from './actions'
 
 import { DesignPicker, FinishPicker, type WheelOption } from './Pickers'
 
@@ -31,6 +31,77 @@ interface OrderFormProps {
   prefilledWheelId?: string | null
   /** Set on the dealer portal: pre-fills contact details and shows the customer reference field. */
   dealer?: DealerContext | null
+  /** From a ?ref=CODE link the visitor followed earlier. */
+  initialCode?: string | null
+}
+
+function DiscountCodeBox({
+  register,
+  value,
+  initialCode,
+}: {
+  register: ReturnType<ReturnType<typeof useForm<OrderFormValues>>['register']>
+  value: string | undefined
+  initialCode?: string | null
+}) {
+  const [check, setCheck] = useState<DiscountCheck | null>(null)
+  const [checking, setChecking] = useState(false)
+  const checkedFor = React.useRef<string | null>(null)
+
+  const run = React.useCallback(async (code: string) => {
+    const c = code.trim()
+    if (!c) {
+      setCheck(null)
+      checkedFor.current = null
+      return
+    }
+    setChecking(true)
+    checkedFor.current = c.toUpperCase()
+    setCheck(await checkDiscountCode(c))
+    setChecking(false)
+  }, [])
+
+  React.useEffect(() => {
+    if (initialCode) void run(initialCode)
+  }, [initialCode, run])
+
+  const stale = check && (value ?? '').trim().toUpperCase() !== checkedFor.current
+
+  return (
+    <div className="md:w-2/3">
+      <label htmlFor="order-code" className="block font-body text-sm text-text-muted mb-2">
+        Affiliate or discount code (optional)
+      </label>
+      <div className="flex gap-3">
+        <input
+          id="order-code"
+          autoCapitalize="characters"
+          autoComplete="off"
+          placeholder="Enter code"
+          className="min-w-0 flex-1 bg-surface border border-border rounded px-4 py-3 font-body text-text uppercase placeholder:normal-case placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold"
+          {...register}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              void run(e.currentTarget.value)
+            }
+          }}
+        />
+        <Button type="button" variant="outline" disabled={checking || !(value ?? '').trim()} onClick={() => void run(value ?? '')}>
+          {checking ? 'Checking…' : 'Apply'}
+        </Button>
+      </div>
+      {check && !stale && (
+        <p role="status" className={cn('mt-2 font-body text-sm', check.ok ? 'text-gold' : 'text-red-500')}>
+          {check.ok
+            ? check.discountPercent > 0
+              ? `✓ ${check.code} applied: ${check.discountPercent}% off your wheels, taken off your quote.`
+              : `✓ ${check.code} applied.`
+            : check.error}
+        </p>
+      )}
+    </div>
+  )
 }
 
 function Section({ step, title, intro, children }: { step: string; title: string; intro?: string; children: React.ReactNode }) {
@@ -55,7 +126,7 @@ function Check({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> 
   )
 }
 
-export function OrderForm({ wheels, prefilledWheelId, dealer }: OrderFormProps) {
+export function OrderForm({ wheels, prefilledWheelId, dealer, initialCode }: OrderFormProps) {
   const [orderNumber, setOrderNumber] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -79,6 +150,7 @@ export function OrderForm({ wheels, prefilledWheelId, dealer }: OrderFormProps) 
       wheelId: prefilledWheelId ?? '',
       finish: '',
       website: '',
+      discountCode: dealer ? '' : (initialCode ?? ''),
       name: dealer ? dealer.contactName || dealer.companyName : undefined,
       email: dealer?.email ?? undefined,
       phone: dealer?.phone ?? undefined,
@@ -264,6 +336,9 @@ export function OrderForm({ wheels, prefilledWheelId, dealer }: OrderFormProps) 
           <Input id="order-needed" label="Needed by (optional)" placeholder="e.g. before June" {...register('neededBy')} />
         </div>
         <Textarea id="order-notes" label="Anything else?" {...register('notes')} />
+        {!dealer && (
+          <DiscountCodeBox register={register('discountCode')} value={watch('discountCode')} initialCode={initialCode} />
+        )}
       </Section>
 
       <div className="border-t border-border pt-10 space-y-6">

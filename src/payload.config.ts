@@ -18,6 +18,7 @@ import { Inquiries } from './collections/Inquiries'
 import { Orders } from './collections/Orders'
 import { Dealers } from './collections/Dealers'
 import { DealerInvites } from './collections/DealerInvites'
+import { Affiliates } from './collections/Affiliates'
 import { OrderMedia } from './collections/OrderMedia'
 import { SiteSettings } from './globals/SiteSettings'
 import { WheelPricing } from './globals/WheelPricing'
@@ -43,7 +44,7 @@ export default buildConfig({
     },
   },
   serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || undefined,
-  collections: [Users, Media, Finishes, Series, Wheels, Builds, Testimonials, Inquiries, Orders, Dealers, DealerInvites, OrderMedia],
+  collections: [Users, Media, Finishes, Series, Wheels, Builds, Testimonials, Inquiries, Orders, Dealers, DealerInvites, Affiliates, OrderMedia],
   globals: [SiteSettings, WheelPricing],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

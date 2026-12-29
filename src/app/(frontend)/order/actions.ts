@@ -12,6 +12,19 @@ import { getCurrentDealer } from '@/lib/dealerAuth'
 import { getClientIp, rateLimit, RATE_LIMIT_MESSAGE } from '@/lib/rateLimit'
 import { cleanAttribution, describeAttribution } from '@/lib/attribution'
 import { sendMetaConversion } from '@/lib/metaConversions'
+import { findActiveAffiliate } from '@/lib/affiliates'
+
+export type DiscountCheck = { ok: true; code: string; discountPercent: number } | { ok: false; error: string }
+
+const BAD_CODE = 'That code isn’t valid. Check the spelling, or leave the box empty.'
+
+/** Lets the order form confirm a code before the customer submits. */
+export async function checkDiscountCode(value: string): Promise<DiscountCheck> {
+  if (!rateLimit(`code:${await getClientIp()}`, 20, 60 * 60 * 1000)) return { ok: false, error: RATE_LIMIT_MESSAGE }
+  const payload = await getPayload({ config: await config })
+  const a = await findActiveAffiliate(payload, value)
+  return a ? { ok: true, code: a.code, discountPercent: a.discountPercent ?? 0 } : { ok: false, error: BAD_CODE }
+}
 
 const formatSpec = (s: { diameter?: string; width?: string; offset?: string }) =>
   [s.diameter && `${s.diameter}"`, s.width && `${s.width}J`, s.offset && `ET${s.offset}`]
@@ -39,6 +52,9 @@ export async function submitOrder(
       return { ok: false, error: RATE_LIMIT_MESSAGE }
     }
     const attribution = dealer ? undefined : cleanAttribution(d.attribution)
+    // Codes are for public customers; dealers already get dealer pricing.
+    const affiliate = !dealer && d.discountCode ? await findActiveAffiliate(payload, d.discountCode) : undefined
+    if (!dealer && d.discountCode && !affiliate) return { ok: false, error: BAD_CODE }
 
     let wheelName: string | undefined
     if (d.wheelId) {
@@ -89,6 +105,14 @@ export async function submitOrder(
         neededBy: d.neededBy || undefined,
         notes: d.notes || undefined,
         attribution,
+        ...(affiliate
+          ? {
+              affiliate: affiliate.id,
+              affiliateCode: affiliate.code,
+              affiliateDiscountPercent: affiliate.discountPercent ?? 0,
+              affiliateCommissionPercent: affiliate.commissionPercent ?? 0,
+            }
+          : {}),
       },
     })
     const orderNumber = order.orderNumber as string
@@ -123,9 +147,21 @@ export async function submitOrder(
       ['Budget', d.budget ?? ''],
       ['Needed by', d.neededBy ?? ''],
       ['Notes', d.notes ?? ''],
+      [
+        'Discount code',
+        affiliate
+          ? affiliate.discountPercent
+            ? `${affiliate.code} (${affiliate.discountPercent}% off your wheels, applied to your quote)`
+            : affiliate.code
+          : '',
+      ],
+      [
+        'Affiliate',
+        affiliate ? `${affiliate.name}, ${affiliate.commissionPercent ?? 0}% commission` : '',
+      ],
       ['Came from', describeAttribution(attribution)],
     ]
-    const internalOnly = new Set(['Dealer', 'Came from'])
+    const internalOnly = new Set(['Dealer', 'Affiliate', 'Came from'])
 
     await Promise.all([
       sendOrderNotification(payload, { orderNumber, name: d.name, email: d.email, rows }).catch((err) => {

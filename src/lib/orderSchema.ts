@@ -77,6 +77,8 @@ export const orderSchema = z
     notes: optionalLong,
     /** Dealer portal only: the dealer's own reference for their end customer. */
     customerRef: optionalShort,
+    /** Affiliate or discount code typed at checkout (public orders only). */
+    discountCode: z.string().trim().max(40).optional(),
 
     agree: z.literal(true, { message: 'Please confirm to continue' }),
     /** Honeypot: real visitors never see or fill this field. */
